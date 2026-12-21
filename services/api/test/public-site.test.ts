@@ -71,3 +71,14 @@ test("limits each visitor's API requests per minute, but not the page", async ()
   // Another visitor, as the host's proxy reports them, still gets through.
   expect((await get("/api/zipcodes?prefix=021", { headers: { "x-forwarded-for": "203.0.113.9" } })).status).toBe(200);
 });
+
+test("counts a visitor behind Cloudflare once, however the request was routed", async () => {
+  const get = await start({ requestsPerMinute: 3 });
+  const from = async (visitor: string, proxy: number) =>
+    (await get("/api/zipcodes?prefix=021", {
+      headers: { "cf-connecting-ip": visitor, "x-forwarded-for": `${visitor}, 10.0.0.${proxy}` },
+    })).status;
+  for (let i = 1; i <= 3; i++) expect(await from("203.0.113.9", i)).toBe(200);
+  expect(await from("203.0.113.9", 4)).toBe(429);
+  expect(await from("203.0.113.10", 5)).toBe(200);
+});

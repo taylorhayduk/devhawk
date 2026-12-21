@@ -8,7 +8,9 @@ export function rateLimit(limit: number, windowMs = 60_000, now = Date.now): Req
   const seen = new Map<string, { count: number; resetAt: number }>();
   return (req, res, next) => {
     const time = now();
-    const key = req.ip ?? "unknown";
+    // Render sits behind Cloudflare, which sets this header itself. The proxies in
+    // X-Forwarded-For change between requests, so req.ip alone would never add up.
+    const key = req.get("cf-connecting-ip") ?? req.ip ?? "unknown";
     let entry = seen.get(key);
     if (!entry || entry.resetAt <= time) {
       // Drop finished windows now and then, so the map can't grow without end.
