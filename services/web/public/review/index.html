@@ -53,8 +53,6 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 <div><h3>Credits across the page</h3><p>The test checks that the credits are narrow and sit at the bottom. The fix was one line of layout.</p></div>
 <div><h3>Wake Island</h3><p>US territories are out of scope, but the source data files this one under Hawaii. It's out of the list, and the list's test now looks for it.</p></div>
 <div><h3>Weak tests</h3><p>The page test now reads every label with its value, and covers an unreachable API, clearing old errors and keeping old weather while loading.</p></div></div>
-<h2>Before sharing a public link</h2>
-<p>The public version runs as one server that serves the page and the API, with no database and no keys. It keeps each zipcode's weather for 5 minutes and limits each visitor to 60 API requests a minute.</p>
 </section>
 
 <section id="v-folders"><h2>Three services in one repo</h2>
@@ -116,7 +114,7 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 <h2>What went wrong</h2>
 <div class="two"><div><h3>Edits that never saved</h3><p>A script changed the plan in memory but didn't write the file, and we reported the fixes as done. The next edit failed because the text wasn't there. After that, each edit was read back from disk.</p></div><div><h3>A layout only a screenshot caught</h3><p>All the page tests passed while the credits bar was stretched across the middle of the page. Looking at it found the bug. It then got its own failing test before the fix.</p></div></div>
 <h2>Where it stands</h2>
-<p>Typecheck and all 64 tests pass, and every scene was seen in the running app. Still open:</p>
+<p>Typecheck and all 65 tests pass, and every scene was seen in the running app. Still open:</p>
 <ul><li>Choosing a suggestion from the browser's popup needs checking by hand.</li><li>Only Chrome was tested.</li><li>The zipcode list has to be refreshed by hand.</li></ul>
 <h2>Questions worth asking</h2>
 <details open><summary>Why not call Open-Meteo straight from the page?</summary><p>It needs no key, so we could. Going through the API gives one place for validation, the timeout, error messages and the scene mapping, and lets tests swap in the stand-in.</p></details>

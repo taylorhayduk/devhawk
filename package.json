@@ -12,12 +12,8 @@
   "scripts": {
     "dev": "MODE=emulated npm run dev:services",
     "dev:live": "MODE=live npm run dev:services",
-    "predev:services": "node scripts/check-node.mjs && npm run db:setup",
+    "predev:services": "node scripts/check-node.mjs",
     "dev:services": "concurrently -k -n emu,api,web -c magenta,blue,green \"npm run dev -w services/emulators\" \"npm run dev -w services/api\" \"npm run dev -w services/web\"",
-    "db:up": "docker compose up -d --wait postgres",
-    "db:migrate": "npm run migrate -w services/api",
-    "db:setup": "npm run db:up && npm run db:migrate",
-    "db:reset": "docker compose down -v && npm run db:setup",
     "pretest": "node scripts/check-node.mjs",
     "test": "vitest run",
     "test:watch": "vitest",

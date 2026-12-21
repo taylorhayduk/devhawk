@@ -3,7 +3,7 @@ name: verify
 description: Run the real app and drive it like a user to check a change works. Use before committing a change to the page, API or emulators.
 ---
 
-Run a second, emulated copy, so a `npm run dev:live` that is already open keeps running. Use Node 22 (`nvm use`), and have Postgres up (`npm run db:up`).
+Run a second, emulated copy, so a `npm run dev:live` that is already open keeps running. Use Node 22 (`nvm use`).
 
 1. Emulators (4014, 4015): `MODE=emulated npx tsx start.ts` in `services/emulators`.
 2. API: `MODE=emulated PORT=3100 npx tsx src/index.ts` in `services/api`. Without `--env-file`, it uses no keys.

@@ -13,7 +13,7 @@ Anyone opening the demo can type a US zipcode and see that place's current weath
 - An Open-Meteo emulator with a fixed zipcode for each scene, day and night.
 
 ## Out of scope
-Forecasts, non-US postcodes, US territories, geolocation, unit switching, saved or recent searches, caching, auto-refresh, sound. The messages table doesn't change. The chat API was removed after the build.
+Forecasts, non-US postcodes, US territories, geolocation, unit switching, saved or recent searches, caching, auto-refresh, sound. The chat API and Postgres were removed after the build.
 
 ## Acceptance criteria
 - [ ] Given a known zipcode, when I submit it, then I see its place name, temperature (°F), feels-like, condition, humidity (%) and wind (mph). The readings match what Open-Meteo returned.
@@ -51,7 +51,7 @@ Forecasts, non-US postcodes, US territories, geolocation, unit switching, saved 
 
 ### Zipcode list
 - `services/api/data/zipcodes.tsv`: `zipcode, city, state name, latitude, longitude`, sorted by zipcode. 40,976 rows, about 1.5 MB, committed. Made once from https://download.geonames.org/export/zip/US.zip, dropping rows with no state (military) the Marshall Islands, and Wake Island (96898, listed under Hawaii).
-- `lib/zipcodes.ts` reads it once at startup and exports `findZipcode(zipcode)` and `suggestZipcodes(prefix)`. It finds the file relative to itself, as `db/migrate.ts` does, so it works from `src` and `dist`.
+- `lib/zipcodes.ts` reads it once at startup and exports `findZipcode(zipcode)` and `suggestZipcodes(prefix)`. It finds the file relative to itself so it works from `src` and `dist`.
 - The box is a plain `<input>` with a `<datalist>`: the browser handles keyboard, touch and screen readers. Each option's `value` is only the zipcode and its `label` is the place. Each keystroke cancels the previous suggestion request. Below three digits the options are cleared and no request is sent.
 
 ### Shared type

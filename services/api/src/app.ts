@@ -1,13 +1,10 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
-import type { Db } from "./db/pool.js";
 import { mode } from "./lib/config.js";
 import { rateLimit } from "./lib/rate-limit.js";
 import { weatherRouter } from "./routes/weather.js";
 import { zipcodesRouter } from "./routes/zipcodes.js";
 
 export type AppOptions = {
-  /** Checked by `/health`. The weather app itself needs no database. */
-  db?: Db;
   /** A built page to serve at `/`, such as services/web/dist. */
   web?: string;
   /** How long a zipcode's weather is reused, so repeat searches don't each call Open-Meteo. */
@@ -16,8 +13,7 @@ export type AppOptions = {
   requestsPerMinute?: number;
 };
 
-/** Takes its dependencies, so tests can pass a throwaway database. */
-export function createApp({ db, web, weatherCacheMs = 0, requestsPerMinute }: AppOptions): Express {
+export function createApp({ web, weatherCacheMs = 0, requestsPerMinute }: AppOptions = {}): Express {
   const app = express();
   // Behind a host's proxy (Render), the visitor's address is in X-Forwarded-For.
   app.set("trust proxy", 1);
@@ -26,10 +22,7 @@ export function createApp({ db, web, weatherCacheMs = 0, requestsPerMinute }: Ap
   if (web) app.use(express.static(web));
   else app.get("/", (_req, res) => void res.send("Hello World"));
 
-  app.get("/health", async (_req, res) => {
-    if (db) await db.query("SELECT 1");
-    res.json({ ok: true, mode: mode() });
-  });
+  app.get("/health", (_req, res) => void res.json({ ok: true, mode: mode() }));
 
   if (requestsPerMinute) app.use("/api", rateLimit(requestsPerMinute));
   app.use("/api/weather", weatherRouter({ cacheMs: weatherCacheMs }));

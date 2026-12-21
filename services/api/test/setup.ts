@@ -1,12 +1,7 @@
-// Gives each test file its own emulators and database, so files (and parallel
+// Gives each test file its own emulators, so files (and parallel
 // agents) never collide. Nothing here can reach a real service or spend a key.
-import { randomBytes } from "node:crypto";
 import { createServer, type AddressInfo } from "node:net";
-import pg from "pg";
 import { afterAll, beforeAll, beforeEach } from "vitest";
-import { migrate } from "../src/db/migrate.js";
-import { createPool, type Db } from "../src/db/pool.js";
-import { databaseUrl } from "../src/lib/config.js";
 import { services, startEmulator, type RunningEmulator } from "@devhawk/emulators";
 
 process.env.MODE = "emulated";
@@ -29,14 +24,6 @@ const freePort = () =>
     });
   });
 
-async function admin(sql: string) {
-  const client = new pg.Client({ connectionString: databaseUrl() });
-  await client.connect();
-  await client.query(sql).finally(() => client.end());
-}
-
-export let db: Db;
-const dbName = `devhawk_test_${randomBytes(6).toString("hex")}`;
 const running: RunningEmulator[] = [];
 
 beforeAll(async () => {
@@ -45,11 +32,6 @@ beforeAll(async () => {
     process.env[`EMULATOR_${name.toUpperCase()}_URL`] = emulator.url;
     running.push(emulator);
   }
-  await admin(`CREATE DATABASE ${dbName}`);
-  const url = new URL(databaseUrl());
-  url.pathname = dbName;
-  db = createPool(url.toString());
-  await migrate(db);
 });
 
 beforeEach(async () => {
@@ -58,6 +40,4 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await Promise.all(running.map((e) => e.close()));
-  await db?.end();
-  await admin(`DROP DATABASE IF EXISTS ${dbName} WITH (FORCE)`);
 });

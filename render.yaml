@@ -1,6 +1,5 @@
 # The shareable weather app on Render: one web service that serves the page and the API.
-# PUBLIC_SITE=1 leaves out the database (see services/api/src/index.ts),
-# so it needs no keys and no Postgres.
+# It needs no keys. PUBLIC_SITE=1 is explained in services/api/src/index.ts.
 services:
   - type: web
     name: devhawk-weather

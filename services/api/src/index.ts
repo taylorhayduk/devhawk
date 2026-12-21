@@ -1,11 +1,10 @@
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
-import { createPool } from "./db/pool.js";
 import { mode } from "./lib/config.js";
 
 const port = Number(process.env.PORT ?? 3000);
 
-// PUBLIC_SITE=1 is the shareable weather app: the built page, no database,
+// PUBLIC_SITE=1 is the shareable weather app: the built page,
 // cached weather and a per-visitor limit.
 const app =
   process.env.PUBLIC_SITE === "1"
@@ -14,7 +13,7 @@ const app =
         weatherCacheMs: 5 * 60_000,
         requestsPerMinute: 60,
       })
-    : createApp({ db: createPool() });
+    : createApp();
 
 app.listen(port, (err) => {
   if (err) throw err;

@@ -1,4 +1,4 @@
-// The shareable site: PUBLIC_SITE=1 in src/index.ts. No database, the built page,
+// The shareable site: PUBLIC_SITE=1 in src/index.ts. The built page,
 // cached weather and a per-visitor limit.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import type { Server } from "node:http";
@@ -31,7 +31,7 @@ async function start(options: AppOptions) {
   return (path: string, init?: RequestInit) => realFetch(base + path, init);
 }
 
-test("serves the built page, and is healthy without a database", async () => {
+test("serves the built page, and reports its health", async () => {
   const get = await start({ web });
   expect(await (await get("/")).text()).toContain("<title>Weather</title>");
   expect(await (await get("/health")).json()).toEqual({ ok: true, mode: "emulated" });

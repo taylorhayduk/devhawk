@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 
-// The API's setup gives these tests the same emulators and throwaway database.
+// The API's setup gives these tests the same emulators.
 export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],

@@ -1,5 +1,5 @@
 // The whole app on spare ports: the real page in headless Chrome, the real API,
-// emulated external services and a throwaway database. Import `page` and use it.
+// and emulated external services. Import `page` and use it.
 import { mkdtemp, rm } from "node:fs/promises";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "@devhawk/api/app";
-import { db } from "@devhawk/api/test-setup";
+import "@devhawk/api/test-setup";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright-core";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
@@ -29,7 +29,7 @@ export async function newPage(options?: BrowserContextOptions): Promise<Page> {
 }
 
 beforeAll(async () => {
-  api = createApp({ db }).listen(0);
+  api = createApp().listen(0);
   await new Promise((r) => api.once("listening", r));
   process.env.PORT = String((api.address() as AddressInfo).port); // vite.config.ts proxies here
 

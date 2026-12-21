@@ -14,7 +14,3 @@ export function serviceUrl(service: "openmeteo"): string | undefined {
   if (mode() === "live") return undefined;
   return process.env[`EMULATOR_${service.toUpperCase()}_URL`] ?? `http://localhost:${{ openmeteo: 4015 }[service]}`;
 }
-
-export function databaseUrl(): string {
-  return process.env.DATABASE_URL ?? "postgres://devhawk:devhawk@localhost:54339/devhawk";
-}

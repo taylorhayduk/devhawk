@@ -1,10 +1,10 @@
 # devhawk
 
-Express, React and Postgres in TypeScript. Every external service has a local emulator.
+Express and React in TypeScript. Every external service has a local emulator.
 
 ## Run it
 
-You need Docker running, Node 22.15 or later, and Google Chrome for the browser tests.
+You need Node 22.15 or later, and Google Chrome for the browser tests.
 
 ```bash
 nvm use
@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. That one command starts Postgres, applies migrations, and runs the emulators, API and web page. It uses no keys and costs nothing.
+Open http://localhost:5173. That one command runs the emulators, API and web page. It uses no keys and costs nothing.
 
 For real weather, run `npm run dev:live`. Open-Meteo needs no key.
 
@@ -20,11 +20,10 @@ For real weather, run `npm run dev:live`. Open-Meteo needs no key.
 |---|---|
 | `npm run check` | Typecheck and tests |
 | `npm run test:watch` | Tests on save |
-| `npm run db:reset` | Delete the local database and start again |
 
 ## Share it
 
-`PUBLIC_SITE=1` runs the weather app on its own, for a public link. It serves the built page and the weather API, with no database. It caches each zipcode's weather for 5 minutes and allows each visitor 60 API requests a minute.
+`PUBLIC_SITE=1` runs the weather app on its own, for a public link. It serves the built page and the weather API. It caches each zipcode's weather for 5 minutes and allows each visitor 60 API requests a minute.
 
 ```bash
 npm run build
@@ -41,11 +40,9 @@ Each service is its own npm workspace, with its own dependencies and config.
 
 | Directory | What | Local address |
 |---|---|---|
-| `services/api` | Express API, migrations, API tests | http://localhost:3000 |
+| `services/api` | Express API, API tests | http://localhost:3000 |
 | `services/web` | React page (Vite), proxies to the API, browser tests | http://localhost:5173 |
 | `services/emulators` | Stand-ins for external APIs | http://localhost:4015 (Open-Meteo) |
-
-Postgres runs in Docker on port 54339.
 
 To add a service:
 
@@ -75,7 +72,7 @@ When Claude finishes a turn that changed code, a hook runs `npm run check` and h
 
 | Route | What |
 |---|---|
-| `GET /health` | `{ ok, mode }`, and checks the database |
+| `GET /health` | `{ ok, mode }` |
 | `GET /api/weather?zipcode=02134` | The place, its current weather and which scene to draw |
 | `GET /api/zipcodes?prefix=0213` | Up to 8 zipcodes starting with 3 to 5 digits, with their places |
 

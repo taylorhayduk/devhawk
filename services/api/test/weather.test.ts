@@ -2,7 +2,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { createApp } from "../src/app.js";
-import { db } from "./setup.js";
+import "./setup.js";
 
 const UNAVAILABLE = { error: "Weather is unavailable right now. Try again." };
 const realFetch = globalThis.fetch;
@@ -11,7 +11,7 @@ let server: Server;
 let base: string;
 
 beforeAll(async () => {
-  server = createApp({ db }).listen(0);
+  server = createApp().listen(0);
   await new Promise((r) => server.once("listening", r));
   base = `http://localhost:${(server.address() as AddressInfo).port}`;
 });
