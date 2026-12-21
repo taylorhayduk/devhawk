@@ -15,6 +15,7 @@ Each one can be tested, and could fail.
 Empty, duplicate, concurrent, slow or failing dependency, wrong user.
 
 ## Contract
+<!-- /plan-spec fills in Contract and Tasks -->
 Shared types, API routes and tables, agreed before anyone builds.
 
 ## Tasks

@@ -4,7 +4,7 @@ Express, React and Postgres in TypeScript, with LangChain (Gemini by default, Cl
 
 ## Run it
 
-You need Docker running and Node 22.15 or later.
+You need Docker running, Node 22.15 or later, and Google Chrome for the browser tests.
 
 ```bash
 nvm use
@@ -28,8 +28,8 @@ Each service is its own npm workspace, with its own dependencies and config.
 
 | Directory | What | Local address |
 |---|---|---|
-| `services/api` | Express API, migrations, tests | http://localhost:3000 |
-| `services/web` | React page (Vite), proxies to the API | http://localhost:5173 |
+| `services/api` | Express API, migrations, API tests | http://localhost:3000 |
+| `services/web` | React page (Vite), proxies to the API, browser tests | http://localhost:5173 |
 | `services/emulators` | Stand-ins for external APIs | http://localhost:4014 (AI) |
 
 Postgres runs in Docker on port 54339.
@@ -42,21 +42,19 @@ To add a service:
 
 ## Build with Claude Code
 
-1. `/spec <idea>` asks questions, writes `SPEC.md`, and has `plan-critic` attack it. You approve it.
-2. `/build` runs `builder` agents in parallel, each on its own files.
-3. `/attack` sends `breaker` (tries to break it) and `spec-reviewer` (checks it against the spec). `/build` ends with this; run it alone any time.
-4. `/add-emulator <service>` adds a stand-in for a new API.
+| Step | Run | What happens | Minutes |
+|---|---|---|---|
+| 1. Write the spec | `/spec <idea>` | Asks up to two questions and writes `SPEC.md`. Or write it yourself. | 0-4 |
+| 2. Read and plan it | `/plan-spec` | Adds the contract, tasks and tests; `plan-critic` attacks it. You approve. | 4-8 |
+| 3. Build and test | `/build` | `builder` agents write tests, then code. Everything runs against emulators. | 8-18 |
+| 4. Review | `/attack` | `breaker` tries to break it, `spec-reviewer` checks it against the spec. `/build` ends with this; run it again after changes. | 18-24 |
+| 5. Test live | `/live` | Tries it with real services and your keys. Spends a little money. | 24-30 |
 
-In a 30-minute session, aim for:
+`/add-emulator <service>` adds a stand-in for a new external API.
 
-| Minutes | |
-|---|---|
-| 0-6 | Agree the idea, `/spec`, approve |
-| 6-18 | `/build`, talking through choices while agents work |
-| 18-25 | `/attack` findings and fixes |
-| 25-30 | Demo, and what you'd do next |
+Tests run your real API and web page on spare ports, so they can run while `npm run dev` is up. Only external services are faked. The web tests use your installed Google Chrome.
 
-For something tiny, skip `/spec` and ask for it directly, then run `/attack`.
+For something tiny, skip steps 1 and 2 and ask for it directly, then run `/attack`.
 
 When Claude finishes a turn that changed code, a hook runs `npm run check` and hands back any failure.
 

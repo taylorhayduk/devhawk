@@ -13,10 +13,11 @@ One npm workspace per service. Run everything from the root; add a dependency wi
 - `services/api/migrations/`: numbered SQL, applied once. Add a new file; never edit an applied one.
 - `services/web/`: React (Vite). Calls the API through the dev proxy.
 - `services/emulators/services.ts`: local stand-ins for external APIs.
+- `services/api/test/` calls the API over HTTP. `services/web/test/` drives the real page in headless Chrome against the real API. Both use emulators and a throwaway database.
 
 ## Rules
 - Before saying something is done, run it and show the output. Say what you didn't check.
-- Anything bigger than a small fix starts with `/spec`. Don't build until the spec is approved.
+- Anything bigger than a small fix starts with `/spec`, then `/plan-spec`. Don't build until the plan is approved.
 - Every external service gets an emulator and reads its URL from `services/api/src/lib/config.ts`. Tests can't reach the internet.
 - A bug fix starts with a test that fails because of the bug.
 - Validate input at the edge with zod. Use query parameters for SQL, never string building.
