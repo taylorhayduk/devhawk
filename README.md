@@ -14,7 +14,7 @@ npm run dev
 
 Open http://localhost:5173. That one command starts Postgres, applies migrations, and runs the emulators, API and web page. It uses no keys and costs nothing.
 
-To use the real AI, copy `.env.example` to `.env`, add a key, and run `npm run dev:live`. The badge on the page shows which mode you're in.
+To use the real AI, copy `.env.example` to `.env`, add a key, and run `npm run dev:live`.
 
 | Command | What it does |
 |---|---|
@@ -30,7 +30,7 @@ Each service is its own npm workspace, with its own dependencies and config.
 |---|---|---|
 | `services/api` | Express API, migrations, API tests | http://localhost:3000 |
 | `services/web` | React page (Vite), proxies to the API, browser tests | http://localhost:5173 |
-| `services/emulators` | Stand-ins for external APIs | http://localhost:4014 (AI) |
+| `services/emulators` | Stand-ins for external APIs | http://localhost:4014 (AI), http://localhost:4015 (Open-Meteo) |
 
 Postgres runs in Docker on port 54339.
 
@@ -65,6 +65,8 @@ When Claude finishes a turn that changed code, a hook runs `npm run check` and h
 | `GET /health` | `{ ok, mode }`, and checks the database |
 | `GET /chat/ping` | Quick AI check: `{ "reply": "pong", "ms": 540 }` |
 | `POST /chat` | `{ "message": "hi" }` -> `{ "reply": "..." }` |
+| `GET /api/weather?zipcode=02134` | The place, its current weather and which scene to draw |
+| `GET /api/zipcodes?prefix=0213` | Up to 8 zipcodes starting with 3 to 5 digits, with their places |
 | `GET`, `POST /api/messages` | Example slice: asks the AI and saves the answer |
 
-In emulated mode, put `[fail]` in a message to see a provider outage.
+In emulated mode, put `[fail]` in a message to see a provider outage. Weather is fixed for each zipcode listed in `services/emulators/openmeteo.ts`: 60601 fails, 48201 stalls, and any other location gets Seattle's weather. Open-Meteo needs no key.

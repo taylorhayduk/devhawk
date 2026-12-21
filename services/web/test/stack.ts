@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "@devhawk/api/app";
 import { db } from "@devhawk/api/test-setup";
-import { chromium, type Browser, type Page } from "playwright-core";
+import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright-core";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 
@@ -17,6 +17,16 @@ let api: Server;
 let web: ViteDevServer;
 let browser: Browser;
 let cacheDir: string;
+let pages: Page[] = [];
+
+/** An extra page on the same app, closed after the test. */
+export async function newPage(options?: BrowserContextOptions): Promise<Page> {
+  const { port } = web.httpServer!.address() as AddressInfo;
+  const opened = await browser.newPage({ baseURL: `http://localhost:${port}`, ...options });
+  opened.setDefaultTimeout(8_000);
+  pages.push(opened);
+  return opened;
+}
 
 beforeAll(async () => {
   api = createApp({ db }).listen(0);
@@ -35,10 +45,12 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  page = await browser.newPage({ baseURL: `http://localhost:${(web.httpServer!.address() as AddressInfo).port}` });
-  page.setDefaultTimeout(8_000);
+  page = await newPage();
 });
-afterEach(() => page?.close());
+afterEach(async () => {
+  await Promise.all(pages.map((p) => p.close()));
+  pages = [];
+});
 
 afterAll(async () => {
   await browser?.close();

@@ -1,13 +1,21 @@
-:root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+:root { font: 16px/1.4 system-ui, sans-serif; color: #fff; background: #5b9bd5; }
 body { margin: 0; }
-main { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem; }
-header { display: flex; align-items: center; justify-content: space-between; }
-h1 { font-size: 1.5rem; }
-.mode { font-size: 0.875rem; padding: 0.125rem 0.625rem; border: 1px solid; border-radius: 1rem; }
-form { display: flex; gap: 0.5rem; }
-input { flex: 1; min-width: 0; }
-input, button { font: inherit; padding: 0.5rem 0.75rem; }
-[role="alert"] { color: light-dark(#b00020, #ff8a8a); }
-ul { list-style: none; padding: 0; }
-li { padding: 0.75rem 0; border-top: 1px solid light-dark(#ddd, #444); }
-li p { margin: 0.25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#root { min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1; display: grid; align-content: center; justify-items: center; gap: 0.75rem; padding: 1rem; }
+form, section, [role="status"], [role="alert"], footer { background: rgb(10 18 32 / 0.62); border-radius: 1rem; }
+form { display: flex; gap: 0.5rem; padding: 0.5rem; width: min(22rem, 100%); box-sizing: border-box; }
+input, button { font: inherit; padding: 0.5rem 0.75rem; border: 0; border-radius: 0.6rem; }
+input { flex: 1; min-width: 0; color: #111; background: #fff; }
+button { color: #fff; background: #1f5fbf; cursor: pointer; }
+:is(input, button, a):focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
+p, h1, dl, dd { margin: 0; }
+[role="status"], [role="alert"] { padding: 0.5rem 1rem; }
+[role="alert"] { background: rgb(120 12 24 / 0.88); }
+section { width: min(22rem, 100%); box-sizing: border-box; padding: 1.25rem; text-align: center; }
+h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
+.temperature { font-size: 4.5rem; font-weight: 200; line-height: 1.15; }
+dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 1rem; }
+dt { font-size: 0.8rem; }
+dd { font-size: 1.1rem; font-weight: 600; }
+footer { align-self: center; margin-bottom: 0.75rem; padding: 0.25rem 0.75rem; font-size: 0.8rem; }
+a { color: inherit; }

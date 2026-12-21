@@ -1,71 +1,98 @@
-import { useEffect, useState, type FormEvent } from "react";
+import type { Weather } from "@devhawk/api/weather";
+import { useRef, useState, type FormEvent } from "react";
+import type { SceneInput } from "./scenes";
+import { WeatherCanvas } from "./WeatherCanvas";
 
-type Message = { id: number; message: string; reply: string };
+type Suggestion = { zipcode: string; place: string };
 
-async function api<T>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(path, body === undefined ? undefined : {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const { error } = await res.json().catch(() => ({ error: null }));
-    throw new Error(error ?? `Request failed (${res.status})`);
-  }
-  return res.json();
-}
+const CALM: SceneInput = { scene: "clear", isDay: true, intensity: 1, windMph: 3 };
+const UNAVAILABLE = "Weather is unavailable right now. Try again.";
 
 export function App() {
-  const [mode, setMode] = useState("connecting");
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [zipcode, setZipcode] = useState("");
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [weather, setWeather] = useState<Weather>();
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // Each new request cancels the one before it, so a late answer can't replace a newer one.
+  const search = useRef<AbortController>(undefined);
+  const suggest = useRef<AbortController>(undefined);
 
-  useEffect(() => {
-    api<{ mode: string }>("/health").then((h) => setMode(h.mode), () => setMode("API offline"));
-    api<Message[]>("/api/messages").then(setMessages, (e: Error) => setError(e.message));
-  }, []);
-
-  async function send(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
+  async function type(value: string) {
+    setZipcode(value);
+    suggest.current?.abort();
+    const prefix = value.trim();
+    if (!/^\d{3,5}$/.test(prefix)) return setSuggestions([]);
+    const { signal } = (suggest.current = new AbortController());
     try {
-      const saved = await api<Message>("/api/messages", { message: draft });
-      setMessages((all) => [saved, ...all]);
-      setDraft("");
-    } catch (err) {
-      setError((err as Error).message);
+      const res = await fetch(`/api/zipcodes?prefix=${prefix}`, { signal });
+      const found = res.ok ? await res.json() : [];
+      if (!signal.aborted) setSuggestions(found);
+    } catch {
+      // Suggestions are a convenience: searching works without them.
+      if (!signal.aborted) setSuggestions([]);
+    }
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    search.current?.abort();
+    const { signal } = (search.current = new AbortController());
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/weather?zipcode=${encodeURIComponent(zipcode.trim())}`, { signal });
+      const body = await res.json();
+      if (signal.aborted) return;
+      if (res.ok) setWeather(body);
+      else setError(body.error ?? UNAVAILABLE);
+    } catch {
+      if (!signal.aborted) setError(UNAVAILABLE);
     } finally {
-      setBusy(false);
+      if (!signal.aborted) setLoading(false);
     }
   }
 
   return (
-    <main>
-      <header>
-        <h1>DevHawk</h1>
-        <span className="mode">{mode}</span>
-      </header>
-      <form onSubmit={send}>
-        <input
-          aria-label="Message"
-          placeholder="Ask something"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-        />
-        <button disabled={busy || !draft.trim()}>{busy ? "Thinking…" : "Send"}</button>
-      </form>
-      {error && <p role="alert">{error}</p>}
-      <ul>
-        {messages.map((m) => (
-          <li key={m.id}>
-            <strong>{m.message}</strong>
-            <p>{m.reply}</p>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <>
+      <WeatherCanvas weather={weather ?? CALM} />
+      <main>
+        <form onSubmit={submit}>
+          <input
+            aria-label="US zipcode"
+            placeholder="US zipcode"
+            inputMode="numeric"
+            autoComplete="off"
+            list="zipcodes"
+            value={zipcode}
+            onChange={(e) => type(e.target.value)}
+          />
+          <datalist id="zipcodes">
+            {suggestions.map((s) => (
+              <option key={s.zipcode} value={s.zipcode} label={s.place} />
+            ))}
+          </datalist>
+          <button>Show weather</button>
+        </form>
+        {loading && <p role="status">Loading…</p>}
+        {error && <p role="alert">{error}</p>}
+        {weather && (
+          <section aria-label="Current weather">
+            <h1>{weather.place}</h1>
+            <p className="temperature">{Math.round(weather.temperatureF)}°F</p>
+            <p>{weather.condition}</p>
+            <dl>
+              <div><dt>Feels like</dt><dd>{Math.round(weather.feelsLikeF)}°F</dd></div>
+              <div><dt>Humidity</dt><dd>{Math.round(weather.humidityPct)}%</dd></div>
+              <div><dt>Wind</dt><dd>{Math.round(weather.windMph)} mph</dd></div>
+            </dl>
+          </section>
+        )}
+      </main>
+      <footer>
+        Weather by <a href="https://open-meteo.com/">Open-Meteo</a>, zipcodes by{" "}
+        <a href="https://www.geonames.org/">GeoNames</a>
+      </footer>
+    </>
   );
 }

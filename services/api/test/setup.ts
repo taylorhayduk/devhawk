@@ -2,13 +2,12 @@
 // agents) never collide. Nothing here can reach a real service or spend a key.
 import { randomBytes } from "node:crypto";
 import { createServer, type AddressInfo } from "node:net";
-import { createEmulator, type Emulator } from "emulate";
 import pg from "pg";
 import { afterAll, beforeAll, beforeEach } from "vitest";
 import { migrate } from "../src/db/migrate.js";
 import { createPool, type Db } from "../src/db/pool.js";
 import { databaseUrl } from "../src/lib/config.js";
-import { services } from "@devhawk/emulators";
+import { services, startEmulator, type RunningEmulator } from "@devhawk/emulators";
 
 process.env.MODE = "emulated";
 for (const name of Object.keys(process.env)) if (name.endsWith("_API_KEY")) delete process.env[name];
@@ -38,11 +37,11 @@ async function admin(sql: string) {
 
 export let db: Db;
 const dbName = `devhawk_test_${randomBytes(6).toString("hex")}`;
-const running: Emulator[] = [];
+const running: RunningEmulator[] = [];
 
 beforeAll(async () => {
   for (const [name, options] of Object.entries(services)) {
-    const emulator = await createEmulator({ ...options, port: await freePort() });
+    const emulator = await startEmulator(options, await freePort());
     process.env[`EMULATOR_${name.toUpperCase()}_URL`] = emulator.url;
     running.push(emulator);
   }
@@ -53,7 +52,9 @@ beforeAll(async () => {
   await migrate(db);
 });
 
-beforeEach(() => running.forEach((e) => e.reset()));
+beforeEach(async () => {
+  await Promise.all(running.map((e) => e.reset()));
+});
 
 afterAll(async () => {
   await Promise.all(running.map((e) => e.close()));
