@@ -22,6 +22,17 @@ To use the real AI, copy `.env.example` to `.env`, add a key, and run `npm run d
 | `npm run test:watch` | Tests on save |
 | `npm run db:reset` | Delete the local database and start again |
 
+## Share it
+
+`PUBLIC_SITE=1` runs the weather app on its own, for a public link. It serves the built page and the weather API, with no database and no AI routes, so no key can be spent. It caches each zipcode's weather for 5 minutes and allows each visitor 60 API requests a minute.
+
+```bash
+npm run build
+PUBLIC_SITE=1 MODE=live PORT=3999 node services/api/dist/index.js
+```
+
+`render.yaml` deploys the same thing to Render as one web service.
+
 ## Layout
 
 Each service is its own npm workspace, with its own dependencies and config.

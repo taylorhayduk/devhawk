@@ -38,7 +38,10 @@ test("rejects a blank message without saving it", async () => {
 
 test("saves nothing when the AI provider fails", async () => {
   const before = await list();
-  expect((await post({ message: "[fail]" })).status).toBe(500);
+  const res = await post({ message: "[fail]" });
+  expect(res.status).toBe(500);
+  // The provider's own error names its URL and model, so it stays in the log.
+  expect(await res.json()).toEqual({ error: "Something went wrong. Try again." });
   expect(await list()).toEqual(before);
 });
 
