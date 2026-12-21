@@ -22,7 +22,7 @@ export function getModel(): BaseChatModel {
     });
   } else {
     model = new ChatGoogleGenerativeAI({
-      model: process.env.GOOGLE_MODEL ?? "gemini-3.1-flash-lite",
+      model: process.env.GOOGLE_MODEL ?? "gemini-3.5-flash-lite",
       // LangChain defaults to 6 retries with backoff, which hides failures
       // as multi-minute hangs. Fail fast instead.
       maxRetries: 1,

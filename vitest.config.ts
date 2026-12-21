@@ -1,5 +1,4 @@
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
-  test: { include: ["test/**/*.test.ts"], setupFiles: ["test/setup.ts"], testTimeout: 10_000 },
-});
+// A service joins `npm test` by having its own vitest.config.ts.
+export default defineConfig({ test: { projects: ["services/*/vitest.config.ts"] } });

@@ -1,9 +1,9 @@
-// Applies db/migrations/*.sql in name order, once each, each in a transaction.
+// Applies migrations/*.sql in name order, once each, each in a transaction.
 import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createPool, type Db } from "./pool.js";
 
-const dir = new URL("../../db/migrations/", import.meta.url);
+const dir = new URL("../../migrations/", import.meta.url);
 
 export async function migrate(pool: Db): Promise<string[]> {
   const applied: string[] = [];

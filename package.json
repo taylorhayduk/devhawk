@@ -3,49 +3,34 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "main": "dist/index.js",
+  "workspaces": [
+    "services/*"
+  ],
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.15"
   },
   "scripts": {
-    "dev": "npm run db:setup && MODE=emulated concurrently -k -n emu,api,web -c magenta,blue,green \"npm:dev:emulators\" \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:live": "npm run db:setup && MODE=live concurrently -k -n emu,api,web -c magenta,blue,green \"npm:dev:emulators\" \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "tsx watch --env-file-if-exists=.env src/index.ts",
-    "dev:web": "vite",
-    "dev:emulators": "tsx emulators/start.ts",
+    "dev": "MODE=emulated npm run dev:services",
+    "dev:live": "MODE=live npm run dev:services",
+    "predev:services": "node scripts/check-node.mjs && npm run db:setup",
+    "dev:services": "concurrently -k -n emu,api,web -c magenta,blue,green \"npm run dev -w services/emulators\" \"npm run dev -w services/api\" \"npm run dev -w services/web\"",
     "db:up": "docker compose up -d --wait postgres",
-    "db:migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",
+    "db:migrate": "npm run migrate -w services/api",
     "db:setup": "npm run db:up && npm run db:migrate",
     "db:reset": "docker compose down -v && npm run db:setup",
+    "pretest": "node scripts/check-node.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.dev.json",
+    "typecheck": "npm run typecheck --workspaces --if-present",
     "check": "concurrently -g -n types,tests \"npm:typecheck\" \"npm:test\"",
-    "build": "tsc && vite build",
-    "start": "node --env-file-if-exists=.env dist/index.js"
-  },
-  "dependencies": {
-    "@langchain/anthropic": "^1.6.10",
-    "@langchain/core": "^1.5.6",
-    "@langchain/google-genai": "^2.3.11",
-    "express": "^5.3.0",
-    "pg": "^8.23.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zod": "^4.6.7"
+    "build": "npm run build --workspaces --if-present",
+    "start": "npm start -w services/api"
   },
   "devDependencies": {
-    "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
-    "@types/pg": "^8.23.1",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^9.0.0",
-    "emulate": "0.15.0",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vite": "^8.4.5",
     "vitest": "^4.1.12"
   }
 }

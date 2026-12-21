@@ -1,0 +1,13 @@
+{
+  "name": "@devhawk/emulators",
+  "private": true,
+  "type": "module",
+  "exports": "./services.ts",
+  "scripts": {
+    "dev": "tsx start.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "emulate": "0.15.0"
+  }
+}

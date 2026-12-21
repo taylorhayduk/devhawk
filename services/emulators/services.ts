@@ -1,10 +1,8 @@
 // Local stand-ins for external APIs, from https://github.com/vercel-labs/emulate
-// Add a service here, then its URL in src/lib/config.ts. /add-emulator does both.
-import { createEmulator } from "emulate";
+// Add a service here, then its URL in services/api/src/lib/config.ts. /add-emulator does both.
+import type { EmulatorOptions } from "emulate";
 
-type Options = Parameters<typeof createEmulator>[0];
-
-export const services = {
+export const services: Record<string, EmulatorOptions> = {
   // Answers in Gemini, Anthropic and OpenAI formats. With no matching rule it
   // echoes the prompt, or returns a schema-valid object for structured output.
   ai: {
@@ -28,4 +26,4 @@ export const services = {
       },
     },
   },
-} satisfies Record<string, Options>;
+};
