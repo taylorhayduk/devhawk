@@ -218,6 +218,7 @@ test("the header leads to every page from every page", async () => {
   await page.goto("/");
   for (const [link, heading] of [["Project Review", "Project Review"], ["Contact", "Contact"], ["Weather", null]] as const) {
     await page.getByRole("banner").getByRole("link", { name: "Taylor Hayduk" }).waitFor();
+    await expect.poll(() => page.locator("site-header img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(100);
     await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: link }).click();
     if (heading) await page.getByRole("heading", { name: heading, level: 1 }).waitFor();
     else await box(page).waitFor();
