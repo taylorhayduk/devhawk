@@ -5,8 +5,8 @@ import { mode } from "./lib/config.js";
 
 const port = Number(process.env.PORT ?? 3000);
 
-// PUBLIC_SITE=1 is the shareable weather app: the built page, no database and no AI routes,
-// so no key can be spent, with cached weather and a per-visitor limit.
+// PUBLIC_SITE=1 is the shareable weather app: the built page, no database,
+// cached weather and a per-visitor limit.
 const app =
   process.env.PUBLIC_SITE === "1"
     ? createApp({

@@ -9,10 +9,10 @@ export function mode(): Mode {
   return m;
 }
 
-/** The emulator's URL when emulated; undefined means the SDK's real default. */
-export function serviceUrl(service: "ai" | "openmeteo"): string | undefined {
+/** The emulator's URL when emulated; undefined means the real service. */
+export function serviceUrl(service: "openmeteo"): string | undefined {
   if (mode() === "live") return undefined;
-  return process.env[`EMULATOR_${service.toUpperCase()}_URL`] ?? `http://localhost:${{ ai: 4014, openmeteo: 4015 }[service]}`;
+  return process.env[`EMULATOR_${service.toUpperCase()}_URL`] ?? `http://localhost:${{ openmeteo: 4015 }[service]}`;
 }
 
 export function databaseUrl(): string {

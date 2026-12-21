@@ -56,7 +56,6 @@ export function App() {
   return (
     <>
       <WeatherCanvas weather={weather ?? CALM} />
-      <a className="review" href="/review/index.html">Project Review</a>
       <main>
         <form onSubmit={submit}>
           <input

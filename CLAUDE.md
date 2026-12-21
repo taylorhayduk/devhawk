@@ -4,7 +4,7 @@
 - `nvm use` (Node 22; the emulators crash on 20), then `npm install`
 - `npm run dev`: Postgres, emulators, API (:3000) and web (:5173). No keys used.
 - `npm run dev:live`: the same, against real services with the keys in `.env`.
-- `npm test`: needs `npm run db:up`. One file: `npx vitest run services/api/test/messages.test.ts`
+- `npm test`: needs `npm run db:up`. One file: `npx vitest run services/api/test/weather.test.ts`
 - `npm run check`: typecheck and tests.
 
 ## Layout

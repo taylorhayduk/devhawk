@@ -8,29 +8,6 @@ type Options = EmulatorOptions | CustomOptions;
 export type RunningEmulator = { url: string; reset(): void | Promise<void>; close(): Promise<void> };
 
 export const services: Record<string, Options> = {
-  // Answers in Gemini, Anthropic and OpenAI formats. With no matching rule it
-  // echoes the prompt, or returns a schema-valid object for structured output.
-  ai: {
-    service: "ai",
-    port: 4014,
-    seed: {
-      ai: {
-        rules: [
-          {
-            id: "ping",
-            match: { textContains: "single word: pong" },
-            reply: [{ type: "text", text: "pong" }],
-          },
-          // Type this in any prompt to see how the app handles a provider failure.
-          {
-            id: "provider-down",
-            match: { textContains: "[fail]" },
-            error: { status: 529, message: "Emulated provider overload" },
-          },
-        ],
-      },
-    },
-  },
   openmeteo: { service: openmeteo, port: 4015 },
 };
 

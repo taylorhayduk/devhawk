@@ -1,4 +1,4 @@
-// The shareable site: PUBLIC_SITE=1 in src/index.ts. No database, no AI routes, the built page,
+// The shareable site: PUBLIC_SITE=1 in src/index.ts. No database, the built page,
 // cached weather and a per-visitor limit.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import type { Server } from "node:http";
@@ -35,16 +35,6 @@ test("serves the built page, and is healthy without a database", async () => {
   const get = await start({ web });
   expect(await (await get("/")).text()).toContain("<title>Weather</title>");
   expect(await (await get("/health")).json()).toEqual({ ok: true, mode: "emulated" });
-});
-
-test("has no AI routes, so no key can be spent", async () => {
-  const get = await start({ web });
-  const fetchSpy = vi.spyOn(globalThis, "fetch");
-  const json = { method: "POST", headers: { "content-type": "application/json" }, body: '{"message":"hi"}' };
-  expect((await get("/api/messages", json)).status).toBe(404);
-  expect((await get("/chat", json)).status).toBe(404);
-  expect((await get("/chat/ping")).status).toBe(404);
-  expect(fetchSpy).not.toHaveBeenCalled();
 });
 
 test("reuses a zipcode's weather inside the cache time, and asks again after it", async () => {

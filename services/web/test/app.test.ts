@@ -214,8 +214,30 @@ test("nothing scrolls sideways on a 320px screen", async () => {
   expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("links to the project review", async () => {
+test("the header leads to every page from every page", async () => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Project Review" }).click();
-  await page.getByRole("heading", { name: "Project Review" }).waitFor();
+  for (const [link, heading] of [["Project Review", "Project Review"], ["Contact", "Contact"], ["Weather", null]] as const) {
+    await page.getByRole("banner").getByRole("link", { name: "Taylor Hayduk" }).waitFor();
+    await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: link }).click();
+    if (heading) await page.getByRole("heading", { name: heading, level: 1 }).waitFor();
+    else await box(page).waitFor();
+    expect(await page.locator('site-header [aria-current="page"]').innerText()).toBe(link);
+  }
+});
+
+test("the header fits a small phone on every page", async () => {
+  const p = await newPage({ viewport: { width: 320, height: 568 } });
+  for (const path of ["/", "/review/index.html", "/contact/index.html"]) {
+    await p.goto(path);
+    await p.getByRole("link", { name: "Taylor Hayduk" }).waitFor();
+    expect(await p.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
+    const nav = (await p.locator("site-header nav").boundingBox())!;
+    expect(nav.x + nav.width, path).toBeLessThanOrEqual(320);
+  }
+});
+
+test("the contact page has email, LinkedIn and the code", async () => {
+  await page.goto("/contact/index.html");
+  const links = await page.locator("main a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+  expect(links).toEqual(["mailto:taylorhayduk@gmail.com", "https://linkedin.com/in/taylorhayduk", "https://github.com/taylorhayduk/devhawk"]);
 });
