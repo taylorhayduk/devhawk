@@ -29,30 +29,38 @@ figure{margin:20px 0 32px}figcaption{color:var(--soft);max-width:70ch;margin-top
 .shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.shots figure{margin:0}.shots img{width:100%;display:block}.shots figcaption{font-size:14px;margin-top:4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 16px 9px 0;border-top:1px solid var(--line)}thead th{border-top:0;border-bottom:2px solid var(--ink)}
-.bar{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:12px;align-items:center;margin:8px 0}.bar b{display:block;background:var(--blue);color:var(--bg);padding:5px 8px;font-size:14px;white-space:nowrap}
+
 details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;font-size:17px}details p{margin:8px 0 0}
-@media(max-width:760px){header{grid-template-columns:1fr}header img{max-height:240px;min-height:0}.tree div{grid-template-columns:minmax(0,1fr) 5.5rem}.tree span{grid-column:1/-1;grid-row:2}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:7rem minmax(0,1fr)}}
+@media(max-width:760px){header{grid-template-columns:1fr}header img{max-height:240px;min-height:0}.tree div{grid-template-columns:minmax(0,1fr) 5.5rem}.tree span{grid-column:1/-1;grid-row:2}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <site-header></site-header>
-<header><div><h1>Project Review</h1><p>A weather app that turns a US zipcode into a live animated scene, and how the code was checked once it was written.</p></div><img src="hero.jpg" alt="The app showing a thunderstorm over Miami Beach, 83°F, with a lightning bolt on the left"></header>
-<nav aria-label="Sections"><a href="#review">After the code</a><a href="#folders">Folders</a><a href="#flow">How it works</a><a href="#writeup">Writeup</a></nav>
+<header><div><h1>Project Review</h1><p>A weather app that turns a US zipcode into a live animated scene, built live with Praveen, then reviewed, fixed and shipped.</p></div><img src="hero.jpg" alt="The app showing a thunderstorm over Miami Beach, 83°F, with a lightning bolt on the left"></header>
+<nav aria-label="Sections"><a href="#review">How I reviewed</a><a href="#folders">Folders</a><a href="#flow">How it works</a><a href="#writeup">Writeup</a></nav>
 <main>
 
-<section id="v-review"><h2>Passing tests are where the review starts</h2>
-<p>Once the code is written, it goes through six checks. Each one looks for something the one before can't see.</p>
+<section id="v-review"><h2>How I reviewed it</h2>
+<p>Praveen and I were online together for the build. Afterwards I kept going with Claude Code: review, fixes, this page and the deploy. I don't start by reading a big change line by line. I have Claude Code explain it first, then check that the explanation holds up.</p>
+<div class="two"><div><h3>1. Summarize the changes</h3><p>What each file does, and whether it's new or changed. I'm looking for anything that shouldn't be there or sits in the wrong place. That summary is the <a href="#folders">Folders</a> tab.</p></div>
+<div><h3>2. Trace the code flows</h3><p>What happens on each keystroke and search: who calls whom, what waits, what gets cancelled and what each failure shows. Those diagrams are the <a href="#flow">How it works</a> tab.</p></div>
+<div><h3>3. Question the design</h3><p>Does each call need to be there? What happens when it fails? Here the summary and flows raised no problems with the design.</p></div>
+<div><h3>4. Prove it works</h3><p>A clear explanation can still describe broken code, so the running app gets checked too. That's where the bugs turned up.</p></div></div>
+<h2>How we make sure it works</h2>
+<p>Each check looks for something the one before can't see. Claude Code ran them and wrote the fixes. I decided what to change, what to cut and when to ship.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>What it asks</th><th>What it found here</th></tr></thead><tbody>
-<tr><td><b>Run every test</b></td><td>Does it do what we planned?</td><td>All passed, and the bugs below were still there</td></tr>
-<tr><td><b>Compare with the spec</b></td><td>Is anything missing, extra or barely tested?</td><td>Nothing missing. Tests that wouldn't notice swapped temperatures or an old error left on screen</td></tr>
-<tr><td><b>Try to break it</b></td><td>What happens with bad input, failures and crowds?</td><td>Wake Island counted as Hawaii, and a failed search that could show no message</td></tr>
-<tr><td><b>Use the real app</b></td><td>Does it work the way a person would use it?</td><td>Suggestions, errors and all 12 scenes behaved</td></tr>
-<tr><td><b>Look at the screenshots</b></td><td>Does it look right?</td><td>A credits bar stretched across the page, clouds ending in a straight line, and a panel one pixel too wide on small phones</td></tr>
-<tr><td><b>Read the diagrams</b></td><td>Can we explain every call, and does each one need to be there?</td><td>The Folders and How it works tabs are the diagrams used for this step</td></tr></tbody></table></div>
-<h2>What each finding turned into</h2>
-<p>A bug fix starts with a test that fails because of the bug. Then the fix goes in and the test passes.</p>
-<div class="two"><div><h3>Clouds with a straight edge</h3><p>The test measures the biggest jump in brightness between neighbouring rows of the sky. The fix fades the cloud picture to nothing at its lower edge.</p></div>
-<div><h3>Credits across the page</h3><p>The test checks that the credits are narrow and sit at the bottom. The fix was one line of layout.</p></div>
-<div><h3>Wake Island</h3><p>US territories are out of scope, but the source data files this one under Hawaii. It's out of the list, and the list's test now looks for it.</p></div>
-<div><h3>Weak tests</h3><p>The page test now reads every label with its value, and covers an unreachable API, clearing old errors and keeping old weather while loading.</p></div></div>
+<tr><td><b>Run every test</b></td><td>Does it do what we planned?</td><td>All passed, and every bug below was still there</td></tr>
+<tr><td><b>Compare with the spec</b></td><td>Is anything missing, extra or barely tested?</td><td>No missing features found, but some tests wouldn't have noticed swapped temperatures or an old error left on screen</td></tr>
+<tr><td><b>Try to break it</b></td><td>What happens with bad input and failures?</td><td>Wake Island counted as Hawaii, and a failed search that could show no message</td></tr>
+<tr><td><b>Look at the screen</b></td><td>Does it look right?</td><td>A credits bar stretched across the page, clouds ending in a straight line, and a panel one pixel too wide on small phones</td></tr>
+<tr><td><b>Use the deployed site</b></td><td>Does it work where people will use it?</td><td>Every weather search failed, and the request limit wasn't stopping anyone</td></tr></tbody></table></div>
+<p style="margin-top:14px">When a check finds a bug, we write a test that fails because of it, then fix it. GitHub now runs all the tests on every push, so a fixed bug can't quietly come back.</p>
+<h2>The bug only the live site could show</h2>
+<p>All the tests passed and the production build worked on my laptop. Then the first deploy failed every weather search. Open-Meteo limits requests by address, and the log said ours was over its daily limit after only a few searches. The likely reason is that free hosts share addresses between apps.</p>
+<p style="margin-top:12px">Moving to another free host could have hit the same wall. I chose a fallback instead: when Open-Meteo refuses our server, the page asks it directly from the visitor's own address. The lesson is to put a small version on the real host on day one.</p>
+<h2>What I changed</h2>
+<div class="two"><div><h3>Removed the AI chat and Postgres</h3><p>Both came with the starter project and the weather app used neither. Without them there are no keys, no database, and no Docker to install.</p></div>
+<div><h3>Fixed the request limit</h3><p>It counted visitors by an address that changed with each request on the host, so nobody ever reached the limit. A test now sends requests the way the host does.</p></div>
+<div><h3>Fixed the clouds and credits</h3><p>Page tests had passed with both on screen. Each now has a test that measures the picture or the layout.</p></div>
+<div><h3>Strengthened weak tests</h3><p>The page test reads every label with its value, and covers an unreachable API, clearing old errors and keeping old weather while loading.</p></div></div>
 </section>
 
 <section id="v-folders"><h2>Three services in one repo</h2>
@@ -97,31 +105,33 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 <h2>All 12 scenes</h2><div class="shots" id="shots"></div>
 </section>
 
-<section id="v-writeup"><h2>We planned it, attacked the plan, then built it in parallel</h2>
-<p>The goal was a page where you can recognize the weather from the animation alone. We built it with Claude Code in a repo already set up for this way of working: a written spec, local stand-ins for outside services, and agents with narrow jobs. From the first line of the contract to a passing full check took about 24 minutes. The public version and this review came after.</p>
-<h3>1. Settle the plan before any code</h3><p>We turned a one-page spec into two endpoints, a shared type, a file list and named tests. A critic agent then read the plan twice and found eight problems. The best catch: the scene tests would have passed with a blank canvas, because the text on top differed anyway.</p>
-<h3>2. Check assumptions against the real service</h3><p>The first plan used Open-Meteo to look up zipcodes. We sampled 400 real ones and 16 were missing, along with 23 of the 25 we tried in the Bronx range. We wanted typeahead too, so we bundled a list from GeoNames. That fixed the gaps and removed an outside call from every search.</p>
+<section id="v-writeup"><h2>Built live, then finished properly</h2>
+<p>The goal was a page where you can recognize the weather from the animation alone. I built it with Claude Code while Praveen was online, in a repo I had set up beforehand with a written spec, local stand-ins for outside services, and agents with narrow jobs. That's more process than two endpoints need. I used it to show how I work on something bigger.</p>
+<h2>Who did what</h2>
+<div class="two"><div><h3>Me</h3><p>I set the goal, discussed the architecture before any code, and approved the plan. I asked for zipcode suggestions and for the API to choose the scene. Later I cut the AI chat and Postgres, chose the fallback over changing hosts, and had the work reviewed as a skeptical hiring manager would.</p></div>
+<div><h3>Claude Code</h3><p>It wrote the code and the tests, ran the reviews, drew the diagrams and drafted this page. It also found most of the bugs, including the failed searches on the live site.</p></div></div>
+<h2>How the build went</h2>
+<h3>1. Settle the plan before any code</h3><p>A one-page spec became two endpoints, a shared type, a file list and named tests. A critic agent then looked for holes in it. Its best catch: the scene tests would have passed with a blank canvas, because the text on top differed anyway.</p>
+<h3>2. Check assumptions against the real service</h3><p>The first plan used Open-Meteo to look up zipcodes. In a sample of 400 real ones, 16 were missing, along with 23 of 25 tried in the Bronx range. Suggestions needed a list anyway, so the app now includes one from GeoNames. That also removed an outside call from every search.</p>
 <h3>3. Agree on the contract, then split the work</h3><p>The shared type and empty routes came first. Then agents built separate files at the same time, writing failing tests before their code. The page was the exception: to save time, its code and tests were written together.</p>
-<div id="bars" style="margin:14px 0 8px;max-width:760px"></div><p style="color:var(--soft)">Time each agent took. The list, emulator and scenes started together, and the weather route followed once the list and emulator were ready. The page was written while the last two were finishing.</p>
-<h3>4. Try to break it</h3><p>One agent compared the code with the spec, and another attacked the running app. They found Wake Island listed as part of Hawaii, a failed search that could show no message, and several tests that were too weak. Then we ran the real app and used it like a person would. The After the code tab covers this step.</p>
 <h2>Decisions and what they cost</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Decision</th><th>Why</th><th>Cost</th></tr></thead><tbody>
-<tr><td>The API picks the scene</td><td>The mapping from weather codes is tested without a browser</td><td>The API knows a little about the page</td></tr>
-<tr><td>Bundle the zipcode list</td><td>Full coverage, quick suggestions, one less outside call</td><td>A 1.7 MB file that needs refreshing by hand</td></tr>
-<tr><td>Plain canvas, no animation library</td><td>Nothing to install, and full control of each frame</td><td>681 lines of drawing code, the largest file</td></tr>
-<tr><td>Browser's built-in suggestion list</td><td>Keyboard, touch and screen readers come for free</td><td>We can't style it</td></tr>
-<tr><td>Local stand-in for Open-Meteo</td><td>Every scene, outage and delay can be tested on demand</td><td>It has to be kept true to the real service</td></tr></tbody></table></div>
-<h2>What went wrong</h2>
-<div class="two"><div><h3>Edits that never saved</h3><p>A script changed the plan in memory but didn't write the file, and we reported the fixes as done. The next edit failed because the text wasn't there. After that, each edit was read back from disk.</p></div><div><h3>A layout only a screenshot caught</h3><p>All the page tests passed while the credits bar was stretched across the middle of the page. Looking at it found the bug. It then got its own failing test before the fix.</p></div></div>
+<tr><td>The API picks the scene</td><td>The mapping from weather codes is tested without a browser</td><td>The page needs the same code for the fallback, so the two share a file</td></tr>
+<tr><td>Fall back to the browser</td><td>Free, and works on any host</td><td>Open-Meteo sees the visitor's address, and each refused search takes an extra request</td></tr>
+<tr><td>Bundle the zipcode list</td><td>Quick suggestions, better coverage, one less outside call</td><td>A 1.7 MB file that needs refreshing by hand</td></tr>
+<tr><td>Plain canvas, no animation library</td><td>Nothing to install, and full control of each frame</td><td>About 680 lines of drawing code in one file, which I'd split next</td></tr>
+<tr><td>Browser's built-in suggestion list</td><td>Keyboard and touch support come with it</td><td>It can't be styled, and it varies by browser</td></tr>
+<tr><td>Local stand-in for Open-Meteo</td><td>Every scene, outage and delay can be tested on demand</td><td>It only fails in ways we thought of, so it missed the real refusal</td></tr></tbody></table></div>
+<h2>What I'd do differently</h2>
+<ul><li><b>Deploy first.</b> A blank page making one real weather call would have shown the refusal before anything was built on it.</li><li><b>Trust less, check sooner.</b> Claude Code once reported plan edits as done when a script had never saved them. After that, it read each edit back from the file.</li><li><b>Look at the screen earlier.</b> The layout bugs were plain to see and invisible to the tests.</li></ul>
 <h2>Where it stands</h2>
-<p>Typecheck and all 67 tests pass, and every scene was seen in the running app. Still open:</p>
-<ul><li>Choosing a suggestion from the browser's popup needs checking by hand.</li><li>Only Chrome was tested.</li><li>The zipcode list has to be refreshed by hand.</li></ul>
+<p>All 67 tests pass, and GitHub runs them on every push. Still open:</p>
+<ul><li>Nothing alerts me if the site breaks.</li><li>Only Chrome was tested.</li><li>Choosing a suggestion from the browser's popup needs checking by hand.</li></ul>
 <h2>Questions worth asking</h2>
-<details open><summary>Why not call Open-Meteo straight from the page?</summary><p>Going through the API gives one place for validation, caching and error messages. But Open-Meteo limits requests by address, and our free host appears to share its address with other apps. The first deploy was refused on every search. So when that happens, the page now asks directly from the visitor's own address, using the same code to pick the scene.</p></details>
-<details open><summary>How would this handle more traffic?</summary><p>The public site already keeps each zipcode's weather for 5 minutes and limits each visitor. Both live in one server's memory, so running several servers would mean moving them somewhere shared, such as Redis.</p></details>
+<details open><summary>Isn't the fallback just dodging a rate limit?</summary><p>Each visitor uses their own allowance, and Open-Meteo allows calls from browsers. It suits a demo. For a real product I'd pay for a plan, which gives the server its own allowance and keeps visitors' addresses private.</p></details>
+<details open><summary>How would this handle more traffic?</summary><p>Open-Meteo's allowance runs out before our server does. I'd start with a paid plan, then a cache shared between servers, since the current one lives in a single server's memory. I'd also count refusals, so we'd hear about them before visitors do.</p></details>
 <details open><summary>Isn't scanning 40,976 zipcodes on every keystroke slow?</summary><p>It's a scan in memory that stops at eight matches. Exact lookups don't scan at all. The list is sorted, so a binary search is the next step if it ever matters.</p></details>
 <details open><summary>How do you test an animation?</summary><p>Compare the canvas's own pixels a second apart: they must differ, or match with reduced motion. All 12 stills must differ from each other. Whether snow looks like snow still needs a person.</p></details>
-<details open><summary>What did you do, and what did the AI do?</summary><p>We set the goal, asked for typeahead, chose to have the API return the scene, dropped the old badge and approved the plan. Claude Code wrote the code and tests and ran the reviews.</p></details>
 </section></main>
 <script>{
 const $=id=>document.getElementById(id),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -151,6 +161,7 @@ const tree=[['services/web: the page',[
 ['openmeteo.ts','Fixed weather for 17 zipcodes: one per scene, plus an outage, a refusal, a stall, a slow answer and an unknown code','new'],
 ['services.ts, start.ts','List the stand-ins and start them','changed']]],
 ['Project root',[
+['.github/workflows/check.yml','Runs the typecheck, tests and build on every push','new'],
 ['render.yaml','Deploys the public site to Render as one service','new'],
 ['SPEC.md','What we agreed to build, with tasks and tests','new'],
 ['.claude/','The planning, building and review steps, and the agents that run them','setup']]]];
@@ -167,6 +178,4 @@ seq('s-search',['You','Page','API','Open-Meteo'],[['user',0,1,'press Enter'],['b
 seq('s-race',['You','Page','API'],[['user',0,1,'search 30303 (slow)'],['call',1,2,'GET weather for 30303'],['user',0,1,'search 85001'],['stop',1,2,'cancel 30303'],['call',1,2,'GET weather for 85001'],['back',2,1,'Phoenix'],['do',1,'any late answer for 30303 is ignored'],['back',1,0,'Phoenix stays on screen']],'A second search cancels the first, so the last one wins');
 const names={clear:'Clear',cloudy:'Cloudy',fog:'Fog',rain:'Rain',snow:'Snow',storm:'Thunderstorm'};
 $('shots').innerHTML=Object.entries(names).flatMap(([k,n])=>['day','night'].map(d=>`<figure><img src="${k}-${d}.jpg" alt="${n}, ${d}" width="640" height="400" style="height:auto"><figcaption>${n}, ${d}</figcaption></figure>`)).join('');
-const t=[['Zipcode list',178,'3.0 min'],['Emulator',205,'3.4 min'],['Weather route',291,'4.9 min'],['Scenes',529,'8.8 min']];
-$('bars').innerHTML=t.map(([n,s,l])=>`<div class="bar"><span>${n}</span><div><b style="width:${s/5.29}%">${l}</b></div></div>`).join('');
 }</script></body></html>

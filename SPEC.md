@@ -13,7 +13,13 @@ Anyone opening the demo can type a US zipcode and see that place's current weath
 - An Open-Meteo emulator with a fixed zipcode for each scene, day and night.
 
 ## Out of scope
-Forecasts, non-US postcodes, US territories, geolocation, unit switching, saved or recent searches, caching, auto-refresh, sound. The chat API and Postgres were removed after the build.
+Forecasts, non-US postcodes, US territories, geolocation, unit switching, saved or recent searches, auto-refresh, sound.
+
+## Changed after the build
+- Removed the chat API and Postgres.
+- Added for the public site: a 5-minute weather cache and a per-visitor request limit.
+- When Open-Meteo refuses the server, the page asks it directly.
+- Added the Project Review and Contact pages.
 
 ## Acceptance criteria
 - [ ] Given a known zipcode, when I submit it, then I see its place name, temperature (°F), feels-like, condition, humidity (%) and wind (mph). The readings match what Open-Meteo returned.
