@@ -240,14 +240,16 @@ test("the header leads to every page from every page", async () => {
   }
 });
 
-test("the header fits a small phone on every page", async () => {
-  const p = await newPage({ viewport: { width: 320, height: 568 } });
+test.each([320, 375, 430])("the header fits a %spx phone on every page, even in a wide font", async (width) => {
+  const p = await newPage({ viewport: { width, height: 568 } });
   for (const path of ["/", "/review/index.html", "/contact/index.html"]) {
     await p.goto(path);
     await p.getByRole("link", { name: "Taylor Hayduk" }).waitFor();
-    expect(await p.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
+    // System fonts differ in width between devices, so check with one of the widest.
+    await p.locator("site-header header").evaluate((h) => (h.style.fontFamily = "Verdana, 'DejaVu Sans'"));
     const nav = (await p.locator("site-header nav").boundingBox())!;
-    expect(nav.x + nav.width, path).toBeLessThanOrEqual(320);
+    expect(nav.x + nav.width, path).toBeLessThanOrEqual(width);
+    expect(await p.evaluate(() => document.documentElement.scrollWidth), path).toBe(width);
   }
 });
 

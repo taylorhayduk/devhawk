@@ -125,7 +125,7 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 <h2>What I'd do differently</h2>
 <ul><li><b>Deploy first.</b> A blank page making one real weather call would have shown the refusal before anything was built on it.</li><li><b>Trust less, check sooner.</b> Claude Code once reported plan edits as done when a script had never saved them. After that, it read each edit back from the file.</li><li><b>Look at the screen earlier.</b> The layout bugs were plain to see and invisible to the tests.</li></ul>
 <h2>Where it stands</h2>
-<p>All 67 tests pass, and GitHub runs them on every push. Still open:</p>
+<p>All 69 tests pass, and GitHub runs them on every push. Still open:</p>
 <ul><li>Nothing alerts me if the site breaks.</li><li>Only Chrome was tested.</li><li>Choosing a suggestion from the browser's popup needs checking by hand.</li></ul>
 <h2>Questions worth asking</h2>
 <details open><summary>Isn't the fallback just dodging a rate limit?</summary><p>Each visitor uses their own allowance, and Open-Meteo allows calls from browsers. It suits a demo. For a real product I'd pay for a plan, which gives the server its own allowance and keeps visitors' addresses private.</p></details>
