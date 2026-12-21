@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Project Review</title>
+<meta name="claude:search" content="Project review for a weather-by-zipcode web app. Four tabs: the checks done after writing the code, a folder breakdown, sequence diagrams of the API calls, zipcode suggestions and canvas animation, and a writeup of how it was built. Blue header with an app screenshot, white pages, hand-drawn diagrams. Also called an architecture doc or code walkthrough.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f151d);--ink:light-dark(#14202d,#e9eef4);--soft:light-dark(#516070,#a5b2c0);--line:light-dark(#cfd8e1,#33404f);--blue:light-dark(#1a5fae,#7db8f5);--red:light-dark(#b3261e,#ff9a90);--fill:light-dark(#eef4fb,#1a2634);--sun:light-dark(#ffe28a,#5c4a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+header{background:#1a5fae;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:stretch}
+header>div{padding:clamp(24px,4vw,56px) max(5vw,16px);align-self:center}
+header img{width:100%;height:100%;object-fit:cover;display:block;min-height:260px;max-height:420px}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:800;margin:0 0 14px}
+header p{margin:0;max-width:44ch;font-size:17px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px);display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:12px 14px;min-height:44px;color:var(--soft);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+main{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:auto}
+h2{font-size:28px;line-height:1.15;margin:52px 0 10px;font-weight:800}section>h2:first-child{margin-top:0}
+h3{font-size:19px;margin:28px 0 4px}p,li{max-width:70ch}p{margin:0 0 14px}
+code{font:14px/1.5 "Overpass Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+figure{margin:20px 0 32px}figcaption{color:var(--soft);max-width:70ch;margin-top:8px}
+.scroll{overflow-x:auto}svg{display:block;width:100%;height:auto;min-width:760px;color:var(--ink)}
+.tree{border-top:2px solid var(--ink)}.tree h3{margin:0;padding:18px 0 4px}
+.tree div{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 5.5rem;gap:4px 20px;padding:9px 0;border-top:1px solid var(--line)}
+.tree i{font-style:normal;color:var(--soft);text-align:right}.tree .new{color:var(--blue);font-weight:600}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.shots figure{margin:0}.shots img{width:100%;display:block}.shots figcaption{font-size:14px;margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 16px 9px 0;border-top:1px solid var(--line)}thead th{border-top:0;border-bottom:2px solid var(--ink)}
+.bar{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:12px;align-items:center;margin:8px 0}.bar b{display:block;background:var(--blue);color:var(--bg);padding:5px 8px;font-size:14px;white-space:nowrap}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;font-size:17px}details p{margin:8px 0 0}
+@media(max-width:760px){header{grid-template-columns:1fr}header img{max-height:240px;min-height:0}.tree div{grid-template-columns:minmax(0,1fr) 5.5rem}.tree span{grid-column:1/-1;grid-row:2}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:7rem minmax(0,1fr)}}
+</style></head><body>
+<header><div><h1>Project Review</h1><p>A weather app that turns a US zipcode into a live animated scene, and how the code was checked once it was written.</p><p style="margin-top:16px"><a href="/" style="color:#fff;font-weight:600">Open the app</a></p></div><img src="hero.jpg" alt="The app showing a thunderstorm over Miami Beach, 83°F, with a lightning bolt on the left"></header>
+<nav aria-label="Sections"><a href="#review">After the code</a><a href="#folders">Folders</a><a href="#flow">How it works</a><a href="#writeup">Writeup</a></nav>
+<main>
+
+<section id="v-review"><h2>Passing tests are where the review starts</h2>
+<p>Once the code is written, it goes through six checks. Each one looks for something the one before can't see.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>What it asks</th><th>What it found here</th></tr></thead><tbody>
+<tr><td><b>Run every test</b></td><td>Does it do what we planned?</td><td>All passed, and the bugs below were still there</td></tr>
+<tr><td><b>Compare with the spec</b></td><td>Is anything missing, extra or barely tested?</td><td>Nothing missing. Tests that wouldn't notice swapped temperatures or an old error left on screen</td></tr>
+<tr><td><b>Try to break it</b></td><td>What happens with bad input, failures and crowds?</td><td>Wake Island counted as Hawaii, and a failed search that could show no message</td></tr>
+<tr><td><b>Use the real app</b></td><td>Does it work the way a person would use it?</td><td>Suggestions, errors and all 12 scenes behaved</td></tr>
+<tr><td><b>Look at the screenshots</b></td><td>Does it look right?</td><td>A credits bar stretched across the page, clouds ending in a straight line, and a panel one pixel too wide on small phones</td></tr>
+<tr><td><b>Read the diagrams</b></td><td>Can we explain every call, and does each one need to be there?</td><td>The Folders and How it works tabs are the diagrams used for this step</td></tr></tbody></table></div>
+<h2>What each finding turned into</h2>
+<p>A bug fix starts with a test that fails because of the bug. Then the fix goes in and the test passes.</p>
+<div class="two"><div><h3>Clouds with a straight edge</h3><p>The test measures the biggest jump in brightness between neighbouring rows of the sky. The fix fades the cloud picture to nothing at its lower edge.</p></div>
+<div><h3>Credits across the page</h3><p>The test checks that the credits are narrow and sit at the bottom. The fix was one line of layout.</p></div>
+<div><h3>Wake Island</h3><p>US territories are out of scope, but the source data files this one under Hawaii. It's out of the list, and the list's test now looks for it.</p></div>
+<div><h3>Weak tests</h3><p>The page test now reads every label with its value, and covers an unreachable API, clearing old errors and keeping old weather while loading.</p></div></div>
+<h2>Before sharing a public link</h2>
+<p>The repo also holds an AI chat that costs money to call. The public version switches it off, along with the database. It keeps each zipcode's weather for 5 minutes and limits each visitor to 60 API requests a minute.</p>
+</section>
+
+<section id="v-folders"><h2>Three services in one repo</h2>
+<p>Each folder under <code>services/</code> is its own npm workspace. The page only talks to our API, and only the API talks to the outside world.</p>
+<figure><div class="scroll"><svg viewBox="0 0 1000 300" role="img" aria-label="The page calls the API, and the API calls Open-Meteo, or the emulator during development and tests">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="var(--fill)" stroke="var(--line)"><rect x="10" y="30" width="270" height="240"/><rect x="390" y="30" width="270" height="240"/><rect x="770" y="30" width="220" height="90"/><rect x="770" y="180" width="220" height="90" stroke-dasharray="6 5"/></g>
+<g fill="currentColor" font-size="14"><g font-weight="800" font-size="16"><text x="28" y="58">services/web</text><text x="408" y="58">services/api</text><text x="786" y="62">Open-Meteo</text><text x="786" y="212">services/emulators</text></g>
+<text x="28" y="96">App.tsx</text><text x="28" y="114" fill="var(--soft)">form, suggestions, panel</text><text x="28" y="152">WeatherCanvas.tsx</text><text x="28" y="170" fill="var(--soft)">animation loop</text><text x="28" y="208">scenes.ts</text><text x="28" y="226" fill="var(--soft)">draws the 12 scenes</text>
+<text x="408" y="96">routes/weather, routes/zipcodes</text><text x="408" y="114" fill="var(--soft)">check input, choose status code</text><text x="408" y="152">lib/weather.ts</text><text x="408" y="170" fill="var(--soft)">forecast into one Weather object</text><text x="408" y="208">lib/zipcodes.ts + zipcodes.tsv</text><text x="408" y="226" fill="var(--soft)">40,976 zipcodes held in memory</text>
+<text x="786" y="86" fill="var(--soft)">real forecast, no key</text><text x="786" y="236" fill="var(--soft)">fixed weather, for tests</text></g>
+<g stroke="currentColor" stroke-width="1.6" fill="none"><path d="M280 150H388" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M660 110L768 78" marker-end="url(#ar)"/><path d="M660 190L768 222" marker-end="url(#ar)" stroke-dasharray="6 5"/></g>
+<g fill="currentColor" font-size="13" text-anchor="middle"><text x="334" y="138">JSON /api</text><text x="710" y="74">live</text><text x="710" y="238">emulated</text></g></svg></div>
+<figcaption>One setting, <code>MODE</code>, switches the API between the real Open-Meteo and the local stand-in. The calling code is the same either way.</figcaption></figure>
+<div class="tree" id="tree"></div>
+</section>
+
+<section id="v-flow"><h2>What waits, and what doesn't</h2>
+<p>Only network calls are asynchronous. Checking input, looking up a zipcode and drawing a frame all run straight through. In the diagrams, a <b style="color:var(--blue)">blue arrow</b> is a network call: the caller waits for it without blocking anything else. A dashed arrow is an answer, a box is work done on the spot, and <b style="color:var(--red)">red</b> is cancelled.</p>
+<h2>Typing: zipcode suggestions</h2>
+<figure><div class="scroll" id="s-type"></div><figcaption>The zipcode list is read from disk once, when the API starts. After that, suggestions never touch a file, a database or an outside service.</figcaption></figure>
+<h2>Searching: getting the weather</h2>
+<figure><div class="scroll" id="s-search"></div><figcaption>A search makes at most one outside call. A bad or unknown zipcode is turned away before it, and the public site skips it if that zipcode was looked up in the last 5 minutes.</figcaption></figure>
+<div class="scroll"><table class="stack"><thead><tr><th>Answer</th><th>When</th><th>What you see</th></tr></thead><tbody>
+<tr><td>200</td><td>Zipcode found</td><td>The new weather and scene</td></tr><tr><td>400</td><td>Not exactly five digits</td><td>"Enter a five-digit US zipcode"</td></tr><tr><td>404</td><td>Not in the list</td><td>"No place found for 00000"</td></tr><tr><td>502</td><td>Open-Meteo fails, or takes over 5 seconds</td><td>"Weather is unavailable right now. Try again."</td></tr><tr><td>429</td><td>Over 60 requests in a minute (public site)</td><td>"Too many searches. Wait a minute and try again."</td></tr></tbody></table></div>
+<p style="margin-top:14px">After any error, the zipcode and the previous weather stay on screen.</p>
+<h2>Two quick searches: the last one wins</h2>
+<figure><div class="scroll" id="s-race"></div><figcaption>Without this, a slow first answer could arrive late and replace the newer one. Suggestions use the same trick.</figcaption></figure>
+<h2>Animating: a picture calculated from the time</h2>
+<figure><div class="scroll"><svg viewBox="0 0 1000 250" role="img" aria-label="Loop: the browser gives the time, drawScene paints sky, clouds, hills and rain, then the next frame is requested"><defs><marker id="an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="var(--fill)" stroke="var(--line)"><rect x="10" y="50" width="170" height="80"/><rect x="250" y="50" width="490" height="80"/><rect x="810" y="50" width="180" height="80"/></g>
+<g fill="currentColor" font-size="14" text-anchor="middle"><text x="95" y="86" font-weight="800">Browser</text><text x="95" y="108" fill="var(--soft)">ready for a frame</text><text x="900" y="86" font-weight="800">Frame on screen</text><text x="900" y="108" fill="var(--soft)">about 60 a second</text><text x="495" y="36" font-weight="800">drawScene(ctx, width, height, weather, seconds)</text>
+<text x="311" y="95">sky</text><text x="434" y="95">sun, moon, clouds</text><text x="556" y="95">hills</text><text x="678" y="95">rain or snow</text></g>
+<g stroke="var(--line)"><path d="M372 50V130M495 50V130M617 50V130"/></g>
+<g stroke="currentColor" stroke-width="1.6" fill="none"><path d="M180 90H248" marker-end="url(#an)"/><path d="M740 90H808" marker-end="url(#an)"/><path d="M900 130V200H95V132" marker-end="url(#an)"/></g>
+<g fill="currentColor" font-size="13" text-anchor="middle"><text x="214" y="80">time</text><text x="495" y="192">requestAnimationFrame asks for the next one</text></g></svg></div>
+<figcaption>Nothing remembers where a raindrop was. Its position is its starting point plus its speed times the time, wrapped around the screen, so the same time always gives the same picture. The order varies a little by scene: lightning strikes between the far and near hills, and fog sits between the layers.</figcaption></figure>
+<div class="two"><div><h3>What the weather changes</h3><p>The scene and day or night pick the colours and what is drawn. Intensity sets how much falls: 130 to 620 raindrops, or 110 to 480 snowflakes. Wind sets how far they slant and how fast clouds move.</p></div>
+<div><h3>How it stays smooth</h3><p>Clouds, the moon and hills are painted once onto hidden canvases and reused. Only their position changes from frame to frame.</p></div>
+<div><h3>Reduced motion</h3><p>If the system asks for less motion, the same function runs once at a fixed moment, chosen so lightning is visible.</p></div>
+<div><h3>Changing scene</h3><p>New weather stops the old loop and starts another. React handles the panel but never the individual frames.</p></div></div>
+<h2>All 12 scenes</h2><div class="shots" id="shots"></div>
+</section>
+
+<section id="v-writeup"><h2>We planned it, attacked the plan, then built it in parallel</h2>
+<p>The goal was a page where you can recognize the weather from the animation alone. We built it with Claude Code in a repo already set up for this way of working: a written spec, local stand-ins for outside services, and agents with narrow jobs. From the first line of the contract to a passing full check took about 24 minutes. The public version and this review came after.</p>
+<h3>1. Settle the plan before any code</h3><p>We turned a one-page spec into two endpoints, a shared type, a file list and named tests. A critic agent then read the plan twice and found eight problems. The best catch: the scene tests would have passed with a blank canvas, because the text on top differed anyway.</p>
+<h3>2. Check assumptions against the real service</h3><p>The first plan used Open-Meteo to look up zipcodes. We sampled 400 real ones and 16 were missing, along with 23 of the 25 we tried in the Bronx range. We wanted typeahead too, so we bundled a list from GeoNames. That fixed the gaps and removed an outside call from every search.</p>
+<h3>3. Agree on the contract, then split the work</h3><p>The shared type and empty routes came first. Then agents built separate files at the same time, writing failing tests before their code. The page was the exception: to save time, its code and tests were written together.</p>
+<div id="bars" style="margin:14px 0 8px;max-width:760px"></div><p style="color:var(--soft)">Time each agent took. The list, emulator and scenes started together, and the weather route followed once the list and emulator were ready. The page was written while the last two were finishing.</p>
+<h3>4. Try to break it</h3><p>One agent compared the code with the spec, and another attacked the running app. They found Wake Island listed as part of Hawaii, a failed search that could show no message, and several tests that were too weak. Then we ran the real app and used it like a person would. The After the code tab covers this step.</p>
+<h2>Decisions and what they cost</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Decision</th><th>Why</th><th>Cost</th></tr></thead><tbody>
+<tr><td>The API picks the scene</td><td>The mapping from weather codes is tested without a browser</td><td>The API knows a little about the page</td></tr>
+<tr><td>Bundle the zipcode list</td><td>Full coverage, quick suggestions, one less outside call</td><td>A 1.7 MB file that needs refreshing by hand</td></tr>
+<tr><td>Plain canvas, no animation library</td><td>Nothing to install, and full control of each frame</td><td>681 lines of drawing code, the largest file</td></tr>
+<tr><td>Browser's built-in suggestion list</td><td>Keyboard, touch and screen readers come for free</td><td>We can't style it</td></tr>
+<tr><td>Local stand-in for Open-Meteo</td><td>Every scene, outage and delay can be tested on demand</td><td>It has to be kept true to the real service</td></tr></tbody></table></div>
+<h2>What went wrong</h2>
+<div class="two"><div><h3>Edits that never saved</h3><p>A script changed the plan in memory but didn't write the file, and we reported the fixes as done. The next edit failed because the text wasn't there. After that, each edit was read back from disk.</p></div><div><h3>A layout only a screenshot caught</h3><p>All the page tests passed while the credits bar was stretched across the middle of the page. Looking at it found the bug. It then got its own failing test before the fix.</p></div></div>
+<h2>Where it stands</h2>
+<p>Typecheck and all 67 tests pass, and every scene was seen in the running app. Still open:</p>
+<ul><li>Choosing a suggestion from the browser's popup needs checking by hand.</li><li>Only Chrome was tested.</li><li>The zipcode list has to be refreshed by hand.</li></ul>
+<h2>Questions worth asking</h2>
+<details open><summary>Why not call Open-Meteo straight from the page?</summary><p>It needs no key, so we could. Going through the API gives one place for validation, the timeout, error messages and the scene mapping, and lets tests swap in the stand-in.</p></details>
+<details open><summary>How would this handle more traffic?</summary><p>The public site already keeps each zipcode's weather for 5 minutes and limits each visitor. Both live in one server's memory, so running several servers would mean moving them somewhere shared, such as Redis.</p></details>
+<details open><summary>Isn't scanning 40,976 zipcodes on every keystroke slow?</summary><p>It's a scan in memory that stops at eight matches. Exact lookups don't scan at all. The list is sorted, so a binary search is the next step if it ever matters.</p></details>
+<details open><summary>How do you test an animation?</summary><p>Compare the canvas's own pixels a second apart: they must differ, or match with reduced motion. All 12 stills must differ from each other. Whether snow looks like snow still needs a person.</p></details>
+<details open><summary>What did you do, and what did the AI do?</summary><p>We set the goal, asked for typeahead, chose to have the API return the scene, dropped the old badge and approved the plan. Claude Code wrote the code and tests and ran the reviews.</p></details>
+</section></main>
+<script>{
+const $=id=>document.getElementById(id),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const views=['review','folders','flow','writeup'];
+const show=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'review';views.forEach(x=>{$('v-'+x).hidden=x!==v;const a=document.querySelector(`nav a[href="#${x}"]`);x===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})};
+addEventListener('hashchange',show);show();
+const tree=[['services/web: the page',[
+['src/App.tsx','The zipcode form, suggestions, loading and error messages, and the weather panel','rewritten'],
+['src/WeatherCanvas.tsx','The full-screen canvas: runs the animation loop, handles resizing and reduced motion','new'],
+['src/scenes.ts','Draws every scene from the weather and the time','new'],
+['src/style.css','Layout and the dark see-through panels','rewritten'],
+['public/review/','This page','new'],
+['test/','Drives the real page in headless Chrome','changed']]],
+['services/api: the server',[
+['src/app.ts','Connects each address to its route','changed'],
+['src/routes/weather.ts','GET /api/weather: checks the zipcode and picks 200, 400, 404 or 502','new'],
+['src/routes/zipcodes.ts','GET /api/zipcodes: up to 8 suggestions','new'],
+['src/lib/weather.ts','Calls Open-Meteo, checks its answer, turns the weather code into a scene. Also holds the Weather type the page shares','new'],
+['src/lib/zipcodes.ts','Loads the list once, then looks up and suggests','new'],
+['src/lib/rate-limit.ts','Limits how many requests one visitor can make on the public site','new'],
+['src/index.ts','Starts the server, in full or as the public weather site','changed'],
+['src/lib/config.ts','Chooses the real service or the stand-in','changed'],
+['data/zipcodes.tsv','40,976 US zipcodes with place and location, from GeoNames','new'],
+['routes/chat.ts, messages.ts','The original AI chat, with its Postgres table. The weather feature uses neither','unchanged'],
+['test/','Calls the API over HTTP, with outside sites blocked','changed']]],
+['services/emulators: stand-ins',[
+['openmeteo.ts','Fixed weather for 16 zipcodes: one per scene, plus an outage, a stall, a slow answer and an unknown code','new'],
+['services.ts, start.ts','List the stand-ins and start them','changed']]],
+['Project root',[
+['render.yaml','Deploys the public site to Render as one service','new'],
+['SPEC.md','What we agreed to build, with tasks and tests','new'],
+['.claude/','The planning, building and review steps, and the agents that run them','setup']]]];
+$('tree').innerHTML=tree.map(([h,r])=>`<h3>${h}</h3>`+r.map(([p,d,s])=>`<div><code>${p}</code><span>${d}</span><i class="${s==='new'?'new':''}">${s}</i></div>`).join('')).join('');
+// Sequence diagrams: ['do', lane, text] is work on the spot; ['call'|'back'|'stop', from, to, text] is a message.
+const seq=(id,lanes,rows,label)=>{const W=1000,g=W/lanes.length,x=i=>g*(i+.5),H=70+rows.length*46;
+let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><defs>${[['b','--blue'],['k','--ink'],['r','--red']].map(([n,c])=>`<marker id="${id}${n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(${c})"/></marker>`).join('')}</defs>`;
+lanes.forEach((l,i)=>o+=`<line x1="${x(i)}" x2="${x(i)}" y1="40" y2="${H-6}" stroke="var(--line)" stroke-width="2"/><text x="${x(i)}" y="24" text-anchor="middle" font-weight="800" font-size="16" fill="var(--ink)">${l}</text>`);
+rows.forEach((r,n)=>{const y=70+n*46;if(r[0]==='do'){const w=Math.max(120,r[2].length*7.3+26);const cx=Math.min(W-w/2-2,Math.max(w/2+2,x(r[1])));o+=`<rect x="${cx-w/2}" y="${y-15}" width="${w}" height="30" fill="var(--fill)" stroke="var(--line)"/><text x="${cx}" y="${y+5}" text-anchor="middle" font-size="14" fill="var(--ink)">${esc(r[2])}</text>`}
+else{const [k,a,b,t]=r,c={user:'--ink',call:'--blue',back:'--ink',stop:'--red'}[k],m={user:'k',call:'b',back:'k',stop:'r'}[k],d=b>a?1:-1;o+=`<line x1="${x(a)}" x2="${x(b)-d*2}" y1="${y+8}" y2="${y+8}" stroke="var(${c})" stroke-width="2" ${k==='call'||k==='user'?'':'stroke-dasharray="6 5"'} marker-end="url(#${id}${m})"/><text x="${(x(a)+x(b))/2}" y="${y-1}" text-anchor="middle" font-size="14" fill="var(${c})" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${esc(t)}</text>`}});
+$(id).innerHTML=o+'</svg>'};
+seq('s-type',['You','Page','API'],[['user',0,1,'type 02'],['do',1,'under 3 digits: no request'],['user',0,1,'type 021'],['call',1,2,'GET /api/zipcodes?prefix=021'],['user',0,1,'type 0213'],['stop',1,2,'cancel 021 if still waiting'],['call',1,2,'GET /api/zipcodes?prefix=0213'],['do',2,'check digits, scan list in memory, stop at 8'],['back',2,1,'02130 to 02137, with places'],['back',1,0,'suggestions appear']],'Typing sends a request from the third digit, and each keystroke cancels the previous one');
+seq('s-search',['You','Page','API','Open-Meteo'],[['user',0,1,'press Enter'],['back',1,0,'"Loading", old scene stays'],['call',1,2,'GET /api/weather'],['do',2,'check five digits (or 400)'],['do',2,'find place in memory (or 404)'],['call',2,3,'forecast for location'],['do',2,'wait up to 5 seconds (or 502)'],['back',3,2,'readings and weather code'],['do',2,'check answer, code 61 → light rain'],['back',2,1,'one Weather object'],['do',1,'update panel, restart animation'],['back',1,0,'new scene']],'A search goes from page to API to Open-Meteo and back as one Weather object');
+seq('s-race',['You','Page','API'],[['user',0,1,'search 30303 (slow)'],['call',1,2,'GET weather for 30303'],['user',0,1,'search 85001'],['stop',1,2,'cancel 30303'],['call',1,2,'GET weather for 85001'],['back',2,1,'Phoenix'],['do',1,'any late answer for 30303 is ignored'],['back',1,0,'Phoenix stays on screen']],'A second search cancels the first, so the last one wins');
+const names={clear:'Clear',cloudy:'Cloudy',fog:'Fog',rain:'Rain',snow:'Snow',storm:'Thunderstorm'};
+$('shots').innerHTML=Object.entries(names).flatMap(([k,n])=>['day','night'].map(d=>`<figure><img src="${k}-${d}.jpg" alt="${n}, ${d}" width="640" height="400" style="height:auto"><figcaption>${n}, ${d}</figcaption></figure>`)).join('');
+const t=[['Zipcode list',178,'3.0 min'],['Emulator',205,'3.4 min'],['Weather route',291,'4.9 min'],['Scenes',529,'8.8 min']];
+$('bars').innerHTML=t.map(([n,s,l])=>`<div class="bar"><span>${n}</span><div><b style="width:${s/5.29}%">${l}</b></div></div>`).join('');
+}</script></body></html>

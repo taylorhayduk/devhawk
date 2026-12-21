@@ -218,7 +218,8 @@ function ceilingSprite(colours: [string, string]) {
       const above = field[Math.max(0, y - 14) * w + ((x - 8 + w) % w)]!;
       const v = y / h;
       const lit = clamp(0.38 + (here - above) * 0.75 + (here - 0.5) * 0.3 + (v - 0.5) * 0.25);
-      return [lit, smooth(1, 0.55, v + (0.6 - here) * 0.38)];
+      // The last factor reaches zero at the bottom, so the picture never ends in a straight edge.
+      return [lit, smooth(1, 0.55, v + (0.6 - here) * 0.38) * smooth(1, 0.7, v)];
     });
   });
 }

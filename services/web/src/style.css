@@ -1,7 +1,7 @@
 :root { font: 16px/1.4 system-ui, sans-serif; color: #fff; background: #5b9bd5; }
 body { margin: 0; }
 #root { min-height: 100dvh; display: flex; flex-direction: column; }
-main { flex: 1; display: grid; align-content: center; justify-items: center; gap: 0.75rem; padding: 1rem; }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 0.75rem; padding: 1rem; }
 form, section, [role="status"], [role="alert"], footer { background: rgb(10 18 32 / 0.62); border-radius: 1rem; }
 form { display: flex; gap: 0.5rem; padding: 0.5rem; width: min(22rem, 100%); box-sizing: border-box; }
 input, button { font: inherit; padding: 0.5rem 0.75rem; border: 0; border-radius: 0.6rem; }
@@ -17,5 +17,6 @@ h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
 dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 1rem; }
 dt { font-size: 0.8rem; }
 dd { font-size: 1.1rem; font-weight: 600; }
-footer { align-self: center; margin-bottom: 0.75rem; padding: 0.25rem 0.75rem; font-size: 0.8rem; }
+footer { align-self: center; text-align: center; margin-bottom: 0.75rem; padding: 0.25rem 0.75rem; font-size: 0.8rem; }
 a { color: inherit; }
+.review { align-self: end; margin: 1rem 1rem 0; padding: 0.65rem 1.1rem; border-radius: 0.6rem; background: #ffd54a; color: #14202d; font-weight: 600; text-decoration: none; }

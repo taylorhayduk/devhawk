@@ -33,6 +33,8 @@ PUBLIC_SITE=1 MODE=live PORT=3999 node services/api/dist/index.js
 
 `render.yaml` deploys the same thing to Render as one web service.
 
+The project review, linked from the page, is `services/web/public/review/index.html`.
+
 ## Layout
 
 Each service is its own npm workspace, with its own dependencies and config.

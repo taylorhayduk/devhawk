@@ -184,3 +184,38 @@ test("everything fits on a phone without scrolling", async () => {
   }
   expect(await phone.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([390, 664]);
 });
+
+test("clouds fade out, with no straight edge across the sky", async () => {
+  const p = await newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  await p.goto("/");
+  await search(p, "05401");
+  await p.locator('canvas[data-scene="snow-day"]').waitFor();
+  await p.waitForTimeout(500);
+  // The biggest jump in average brightness from one row to the next, where the clouds end.
+  const jump = await p.locator("canvas").evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
+    const rows = Array.from({ length: c.height }, (_, y) => {
+      let sum = 0;
+      for (let x = 0; x < c.width; x++) sum += data[(y * c.width + x) * 4]!;
+      return sum / c.width;
+    });
+    const sky = rows.slice(Math.round(c.height * 0.3), Math.round(c.height * 0.6));
+    return Math.max(...sky.slice(1).map((v, i) => Math.abs(v - sky[i]!)));
+  });
+  expect(jump).toBeLessThan(1.2); // a plain gradient steps by 1; the old edge was 1.48
+});
+
+test("nothing scrolls sideways on a 320px screen", async () => {
+  const p = await newPage({ viewport: { width: 320, height: 568 } });
+  await p.goto("/");
+  await search(p, "33139");
+  await basics(p).waitFor();
+  expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("links to the project review", async () => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Project Review" }).click();
+  await page.getByRole("heading", { name: "Project Review" }).waitFor();
+});
