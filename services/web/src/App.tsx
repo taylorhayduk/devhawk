@@ -1,4 +1,4 @@
-import type { Weather } from "@devhawk/api/weather";
+import { toWeather, type Refused, type Weather } from "@devhawk/api/weather";
 import { useRef, useState, type FormEvent } from "react";
 import type { SceneInput } from "./scenes";
 import { WeatherCanvas } from "./WeatherCanvas";
@@ -7,6 +7,13 @@ type Suggestion = { zipcode: string; place: string };
 
 const CALM: SceneInput = { scene: "clear", isDay: true, intensity: 1, windMph: 3 };
 const UNAVAILABLE = "Weather is unavailable right now. Try again.";
+
+/** The visitor's own address has its own allowance, so this works when our server's is used up. */
+async function askDirectly({ zipcode, place, forecastUrl }: Refused, signal: AbortSignal): Promise<Weather> {
+  const res = await fetch(forecastUrl, { signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]) });
+  if (!res.ok) throw new Error(`Open-Meteo returned ${res.status}`);
+  return toWeather(zipcode, place, await res.json());
+}
 
 export function App() {
   const [zipcode, setZipcode] = useState("");
@@ -45,7 +52,10 @@ export function App() {
       const body = await res.json();
       if (signal.aborted) return;
       if (res.ok) setWeather(body);
-      else setError(body.error ?? UNAVAILABLE);
+      else if (body.forecastUrl) {
+        const direct = await askDirectly(body, signal);
+        if (!signal.aborted) setWeather(direct);
+      } else setError(body.error ?? UNAVAILABLE);
     } catch {
       if (!signal.aborted) setError(UNAVAILABLE);
     } finally {

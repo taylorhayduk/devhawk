@@ -133,6 +133,15 @@ test("502 when Open-Meteo fails, with the cause only in the log", async () => {
   expect(String(log.mock.calls[0].at(-1))).toContain("500");
 });
 
+test("when Open-Meteo refuses the server, says where the page can ask instead", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const res = await get("?zipcode=80202");
+  expect(res.status).toBe(502);
+  const body = await res.json();
+  expect(body).toMatchObject({ ...UNAVAILABLE, zipcode: "80202", place: "Denver, Colorado" });
+  expect(body.forecastUrl).toBe(String(vi.mocked(fetch).mock.calls[0][0]));
+});
+
 test("502 when Open-Meteo returns an unexpected shape", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   openMeteoAnswers({ temperature_2m: "warm" });

@@ -14,6 +14,8 @@ type Place = {
   windMph: number;
   delayMs?: number;
   fails?: true;
+  /** Refuses servers, like a shared address that is out of requests. Browsers send an Origin and get through. */
+  refusesServers?: true;
 };
 
 const WIND = 8.3; // shared by the scene zipcodes, so scenes can't differ by wind alone
@@ -37,6 +39,7 @@ const places: Place[] = [
   { latitude: 41.8858, longitude: -87.6181, tempF: 36.9, feelsF: 26.3, humidity: 70, isDay: 1, code: 3, windMph: 17.4, delayMs: 1000, fails: true }, // 60601 Chicago
   { latitude: 42.3474, longitude: -83.0604, tempF: 34.8, feelsF: 27.1, humidity: 74, isDay: 1, code: 3, windMph: 10.6, delayMs: 6000 }, // 48201 Detroit
   { latitude: 33.7525, longitude: -84.3888, tempF: 63.5, feelsF: 62.4, humidity: 57, isDay: 1, code: 2, windMph: 5.1, delayMs: 1000 }, // 30303 Atlanta
+  { latitude: 39.7491, longitude: -104.9946, tempF: 22.6, feelsF: 14.8, humidity: 61, isDay: 1, code: 73, windMph: 9.2, refusesServers: true }, // 80202 Denver, snow
 ];
 
 const round = (n: number) => Math.round(n * 10) / 10;
@@ -75,6 +78,8 @@ export const openmeteo = defineEmulator({
 
       // Ending on the signal lets reset() and close() finish while a request is waiting.
       if (place.delayMs) await sleep(place.delayMs, undefined, { signal }).catch(() => {});
+      if (place.refusesServers && !c.req.header("origin"))
+        return c.json({ reason: "Daily API request limit exceeded. Please try again tomorrow.", error: true }, 429);
       if (place.fails) return c.json({ reason: "Emulated outage", error: true }, 500);
 
       return c.json({

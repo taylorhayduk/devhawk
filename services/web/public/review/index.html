@@ -56,7 +56,7 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 </section>
 
 <section id="v-folders"><h2>Three services in one repo</h2>
-<p>Each folder under <code>services/</code> is its own npm workspace. The page only talks to our API, and only the API talks to the outside world.</p>
+<p>Each folder under <code>services/</code> is its own npm workspace. The page talks to our API, and the API talks to the outside world. There is one exception: if Open-Meteo refuses our server, the page asks it directly.</p>
 <figure><div class="scroll"><svg viewBox="0 0 1000 300" role="img" aria-label="The page calls the API, and the API calls Open-Meteo, or the emulator during development and tests">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
 <g fill="var(--fill)" stroke="var(--line)"><rect x="10" y="30" width="270" height="240"/><rect x="390" y="30" width="270" height="240"/><rect x="770" y="30" width="220" height="90"/><rect x="770" y="180" width="220" height="90" stroke-dasharray="6 5"/></g>
@@ -75,9 +75,9 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 <h2>Typing: zipcode suggestions</h2>
 <figure><div class="scroll" id="s-type"></div><figcaption>The zipcode list is read from disk once, when the API starts. After that, suggestions never touch a file, a database or an outside service.</figcaption></figure>
 <h2>Searching: getting the weather</h2>
-<figure><div class="scroll" id="s-search"></div><figcaption>A search makes at most one outside call. A bad or unknown zipcode is turned away before it, and the public site skips it if that zipcode was looked up in the last 5 minutes.</figcaption></figure>
+<figure><div class="scroll" id="s-search"></div><figcaption>A search normally makes one outside call. If Open-Meteo refuses our server, the page makes a second one itself. A bad or unknown zipcode is turned away before it, and the public site skips it if that zipcode was looked up in the last 5 minutes.</figcaption></figure>
 <div class="scroll"><table class="stack"><thead><tr><th>Answer</th><th>When</th><th>What you see</th></tr></thead><tbody>
-<tr><td>200</td><td>Zipcode found</td><td>The new weather and scene</td></tr><tr><td>400</td><td>Not exactly five digits</td><td>"Enter a five-digit US zipcode"</td></tr><tr><td>404</td><td>Not in the list</td><td>"No place found for 00000"</td></tr><tr><td>502</td><td>Open-Meteo fails, or takes over 5 seconds</td><td>"Weather is unavailable right now. Try again."</td></tr><tr><td>429</td><td>Over 60 requests in a minute (public site)</td><td>"Too many searches. Wait a minute and try again."</td></tr></tbody></table></div>
+<tr><td>200</td><td>Zipcode found</td><td>The new weather and scene</td></tr><tr><td>400</td><td>Not exactly five digits</td><td>"Enter a five-digit US zipcode"</td></tr><tr><td>404</td><td>Not in the list</td><td>"No place found for 00000"</td></tr><tr><td>502</td><td>Open-Meteo fails, or takes over 5 seconds</td><td>"Weather is unavailable right now. Try again."</td></tr><tr><td>502, with a forecast address</td><td>Open-Meteo says our server is over its limit</td><td>The new weather and scene, fetched by the page itself</td></tr><tr><td>429</td><td>Over 60 requests in a minute (public site)</td><td>"Too many searches. Wait a minute and try again."</td></tr></tbody></table></div>
 <p style="margin-top:14px">After any error, the zipcode and the previous weather stay on screen.</p>
 <h2>Two quick searches: the last one wins</h2>
 <figure><div class="scroll" id="s-race"></div><figcaption>Without this, a slow first answer could arrive late and replace the newer one. Suggestions use the same trick.</figcaption></figure>
@@ -114,10 +114,10 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 <h2>What went wrong</h2>
 <div class="two"><div><h3>Edits that never saved</h3><p>A script changed the plan in memory but didn't write the file, and we reported the fixes as done. The next edit failed because the text wasn't there. After that, each edit was read back from disk.</p></div><div><h3>A layout only a screenshot caught</h3><p>All the page tests passed while the credits bar was stretched across the middle of the page. Looking at it found the bug. It then got its own failing test before the fix.</p></div></div>
 <h2>Where it stands</h2>
-<p>Typecheck and all 65 tests pass, and every scene was seen in the running app. Still open:</p>
+<p>Typecheck and all 67 tests pass, and every scene was seen in the running app. Still open:</p>
 <ul><li>Choosing a suggestion from the browser's popup needs checking by hand.</li><li>Only Chrome was tested.</li><li>The zipcode list has to be refreshed by hand.</li></ul>
 <h2>Questions worth asking</h2>
-<details open><summary>Why not call Open-Meteo straight from the page?</summary><p>It needs no key, so we could. Going through the API gives one place for validation, the timeout, error messages and the scene mapping, and lets tests swap in the stand-in.</p></details>
+<details open><summary>Why not call Open-Meteo straight from the page?</summary><p>Going through the API gives one place for validation, caching and error messages. But Open-Meteo limits requests by address, and our free host appears to share its address with other apps. The first deploy was refused on every search. So when that happens, the page now asks directly from the visitor's own address, using the same code to pick the scene.</p></details>
 <details open><summary>How would this handle more traffic?</summary><p>The public site already keeps each zipcode's weather for 5 minutes and limits each visitor. Both live in one server's memory, so running several servers would mean moving them somewhere shared, such as Redis.</p></details>
 <details open><summary>Isn't scanning 40,976 zipcodes on every keystroke slow?</summary><p>It's a scan in memory that stops at eight matches. Exact lookups don't scan at all. The list is sorted, so a binary search is the next step if it ever matters.</p></details>
 <details open><summary>How do you test an animation?</summary><p>Compare the canvas's own pixels a second apart: they must differ, or match with reduced motion. All 12 stills must differ from each other. Whether snow looks like snow still needs a person.</p></details>
@@ -139,7 +139,8 @@ const tree=[['services/web: the page',[
 ['src/app.ts','Connects each address to its route','changed'],
 ['src/routes/weather.ts','GET /api/weather: checks the zipcode and picks 200, 400, 404 or 502','new'],
 ['src/routes/zipcodes.ts','GET /api/zipcodes: up to 8 suggestions','new'],
-['src/lib/weather.ts','Calls Open-Meteo, checks its answer, turns the weather code into a scene. Also holds the Weather type the page shares','new'],
+['src/lib/openmeteo.ts','Calls Open-Meteo, with the 5-second limit','new'],
+['src/lib/weather.ts','Checks the forecast and turns its weather code into a scene. Shared with the page','new'],
 ['src/lib/zipcodes.ts','Loads the list once, then looks up and suggests','new'],
 ['src/lib/rate-limit.ts','Limits how many requests one visitor can make on the public site','new'],
 ['src/index.ts','Starts the server, in full or as the public weather site','changed'],
@@ -147,7 +148,7 @@ const tree=[['services/web: the page',[
 ['data/zipcodes.tsv','40,976 US zipcodes with place and location, from GeoNames','new'],
 ['test/','Calls the API over HTTP, with outside sites blocked','changed']]],
 ['services/emulators: stand-ins',[
-['openmeteo.ts','Fixed weather for 16 zipcodes: one per scene, plus an outage, a stall, a slow answer and an unknown code','new'],
+['openmeteo.ts','Fixed weather for 17 zipcodes: one per scene, plus an outage, a refusal, a stall, a slow answer and an unknown code','new'],
 ['services.ts, start.ts','List the stand-ins and start them','changed']]],
 ['Project root',[
 ['render.yaml','Deploys the public site to Render as one service','new'],

@@ -145,6 +145,20 @@ test("an unknown zipcode or an outage shows an error and keeps the weather", asy
   expect(await basics(page).innerText()).toContain("Allston");
 });
 
+test("asks Open-Meteo from the browser when it refuses the server", async () => {
+  await page.goto("/");
+  await search(page, "80202");
+  await page.locator('canvas[data-scene="snow-day"]').waitFor();
+  const text = await basics(page).innerText();
+  for (const part of ["Denver, Colorado", "23°F", "Snow", "15°F", "61%", "9 mph"]) expect(text).toContain(part);
+  expect(await page.getByRole("alert").count()).toBe(0);
+
+  await page.route("**/v1/forecast*", (route) => route.fulfill({ status: 429, json: { error: true } })); // refuses the visitor too
+  await search(page, "80202");
+  await page.getByRole("alert").filter({ hasText: "Weather is unavailable right now" }).waitFor();
+  expect(await basics(page).innerText()).toContain("Denver");
+});
+
 test.each([["30303", "succeeds"], ["60601", "fails"]])("the last search wins when an earlier one (%s) %s later", async (slow) => {
   await page.goto("/");
   await search(page, slow);

@@ -1,6 +1,5 @@
+// Shared with the page, so nothing here can depend on the server.
 import { z } from "zod";
-import { serviceUrl } from "./config.js";
-import type { Zipcode } from "./zipcodes.js";
 
 export type Scene = "clear" | "cloudy" | "fog" | "rain" | "snow" | "thunderstorm";
 
@@ -18,6 +17,9 @@ export type Weather = {
   /** Light, moderate, heavy. */
   intensity: 1 | 2 | 3;
 };
+
+/** What a 502 carries when Open-Meteo refuses our server: enough for the page to ask it directly. */
+export type Refused = { error: string; zipcode: string; place: string; forecastUrl: string };
 
 // WMO weather codes, as listed at https://open-meteo.com/en/docs
 const codes: Record<number, [Scene, condition: string, Weather["intensity"]]> = {
@@ -62,10 +64,9 @@ const Forecast = z.object({
   }),
 });
 
-/** Throws if Open-Meteo fails, answers with an unexpected shape, or takes over 5 seconds. */
-export async function currentWeather({ zipcode, place, latitude, longitude }: Zipcode): Promise<Weather> {
-  const url = new URL("/v1/forecast", serviceUrl("openmeteo") ?? "https://api.open-meteo.com");
-  url.search = new URLSearchParams({
+/** The query for a location's current weather. */
+export const forecastQuery = (latitude: number, longitude: number) =>
+  new URLSearchParams({
     latitude: String(latitude),
     longitude: String(longitude),
     current: Object.keys(Forecast.shape.current.shape).join(","),
@@ -73,11 +74,9 @@ export async function currentWeather({ zipcode, place, latitude, longitude }: Zi
     wind_speed_unit: "mph",
   }).toString();
 
-  // The signal also ends a stalled body, so the limit covers res.json().
-  const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-  if (!res.ok) throw new Error(`Open-Meteo returned ${res.status}: ${await res.text()}`);
-  const { current } = Forecast.parse(await res.json());
-
+/** Turns Open-Meteo's answer into Weather. Throws if the answer has an unexpected shape. */
+export function toWeather(zipcode: string, place: string, forecast: unknown): Weather {
+  const { current } = Forecast.parse(forecast);
   const [scene, condition, intensity] = codes[current.weather_code] ?? ["cloudy", "Unknown conditions", 2];
   return {
     zipcode,

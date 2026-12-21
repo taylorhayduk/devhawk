@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
-import { currentWeather, type Weather } from "../lib/weather.js";
+import { currentWeather, RefusedError } from "../lib/openmeteo.js";
+import type { Refused, Weather } from "../lib/weather.js";
 import { findZipcode } from "../lib/zipcodes.js";
 
 // A repeated parameter arrives as an array, which z.string() rejects.
@@ -36,7 +37,11 @@ export function weatherRouter({ cacheMs = 0 } = {}) {
       res.json(weather);
     } catch (err) {
       console.error(`Weather for ${zipcode} failed:`, err);
-      res.status(502).json({ error: "Weather is unavailable right now. Try again." });
+      const error = "Weather is unavailable right now. Try again.";
+      if (err instanceof RefusedError) {
+        const refused: Refused = { error, zipcode, place: found.place, forecastUrl: err.forecastUrl };
+        res.status(502).json(refused);
+      } else res.status(502).json({ error });
     }
   });
 

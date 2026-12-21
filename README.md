@@ -23,7 +23,7 @@ For real weather, run `npm run dev:live`. Open-Meteo needs no key.
 
 ## Share it
 
-`PUBLIC_SITE=1` runs the weather app on its own, for a public link. It serves the built page and the weather API. It caches each zipcode's weather for 5 minutes and allows each visitor 60 API requests a minute.
+`PUBLIC_SITE=1` runs the weather app on its own, for a public link. It serves the built page and the weather API. It caches each zipcode's weather for 5 minutes and allows each visitor 60 API requests a minute. If Open-Meteo refuses the server, the page asks it directly.
 
 ```bash
 npm run build
@@ -76,4 +76,4 @@ When Claude finishes a turn that changed code, a hook runs `npm run check` and h
 | `GET /api/weather?zipcode=02134` | The place, its current weather and which scene to draw |
 | `GET /api/zipcodes?prefix=0213` | Up to 8 zipcodes starting with 3 to 5 digits, with their places |
 
-In emulated mode, weather is fixed for each zipcode listed in `services/emulators/openmeteo.ts`: 60601 fails, 48201 stalls, and any other location gets Seattle's weather. Open-Meteo needs no key.
+In emulated mode, weather is fixed for each zipcode listed in `services/emulators/openmeteo.ts`: 60601 fails, 48201 stalls, 80202 refuses the server so the page asks directly, and any other location gets Seattle's weather. Open-Meteo needs no key.
